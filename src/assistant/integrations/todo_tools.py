@@ -46,12 +46,12 @@ class TodoManager:
             )
 
     def add_todo(
-            self,
-            title: str,
-            category: str = "Общее",
-            priority: str = "medium",
-            due_date: str | None = None,
-            notes: str = "",
+        self,
+        title: str,
+        category: str = "Общее",
+        priority: str = "medium",
+        due_date: str | None = None,
+        notes: str = "",
     ) -> dict[str, Any]:
         clean_title = title.strip()
         if not clean_title:
@@ -83,10 +83,10 @@ class TodoManager:
         }
 
     def list_todos(
-            self,
-            status: str = "open",
-            category: str | None = None,
-            priority: str | None = None,
+        self,
+        status: str = "open",
+        category: str | None = None,
+        priority: str | None = None,
     ) -> list[dict[str, Any]]:
         clauses: list[str] = []
         params: list[Any] = []
@@ -122,14 +122,14 @@ class TodoManager:
             return [dict(r) for r in rows]
 
     def update_todo(
-            self,
-            todo_id: int,
-            status: str | None = None,
-            priority: str | None = None,
-            title: str | None = None,
-            due_date: str | None = None,
-            category: str | None = None,
-            notes: str | None = None,
+        self,
+        todo_id: int,
+        status: str | None = None,
+        priority: str | None = None,
+        title: str | None = None,
+        due_date: str | None = None,
+        category: str | None = None,
+        notes: str | None = None,
     ) -> dict[str, Any]:
         with self._connect() as conn:
             row = conn.execute("SELECT * FROM todos WHERE id = ?", (todo_id,)).fetchone()

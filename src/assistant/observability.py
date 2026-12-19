@@ -111,17 +111,17 @@ class SpendTracker:
             )
 
     def record(
-            self,
-            *,
-            model: str,
-            operation: str,
-            prompt_tokens: int,
-            completion_tokens: int,
-            total_tokens: int,
-            cost_usd: float,
-            latency_ms: int,
-            channel: str = "cli",
-            session_id: str = "default",
+        self,
+        *,
+        model: str,
+        operation: str,
+        prompt_tokens: int,
+        completion_tokens: int,
+        total_tokens: int,
+        cost_usd: float,
+        latency_ms: int,
+        channel: str = "cli",
+        session_id: str = "default",
     ) -> None:
         with self._connect() as conn:
             conn.execute(

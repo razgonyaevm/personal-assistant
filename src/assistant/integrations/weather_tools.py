@@ -68,8 +68,8 @@ def _geocode_city(city_name: str) -> tuple[float, float, str, str]:
 
 
 def get_weather_forecast(
-        city: str = DEFAULT_CITY,
-        days: int = 1,
+    city: str = DEFAULT_CITY,
+    days: int = 1,
 ) -> dict[str, Any]:
     days = max(1, min(7, int(days)))
     lat, lon, resolved_city, country = _geocode_city(city)

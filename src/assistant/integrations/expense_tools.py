@@ -69,9 +69,9 @@ class ExpenseTracker:
             )
 
     def add_expenses(
-            self,
-            items: list[dict[str, Any]],
-            source: str = "manual",
+        self,
+        items: list[dict[str, Any]],
+        source: str = "manual",
     ) -> dict[str, Any]:
         """Добавляет один или несколько расходов сразу."""
         now_iso = _local_now().isoformat()
@@ -116,10 +116,10 @@ class ExpenseTracker:
         }
 
     def list_expenses(
-            self,
-            month: str | None = None,
-            category: str | None = None,
-            limit: int = 25,
+        self,
+        month: str | None = None,
+        category: str | None = None,
+        limit: int = 25,
     ) -> list[dict[str, Any]]:
         limit = max(1, min(100, int(limit)))
         clauses: list[str] = []
@@ -259,9 +259,7 @@ class ExpenseTracker:
         )
         # Строка 2: 30.10.2026 442721 Lenta-0012 SANKT-PETERBU RUS...
         desc_line_re = re.compile(r"^(\d{2}\.\d{2}\.\d{4})\s+(\d{6})\s+(.+)$")
-        stop_prefixes = (
-            "Продолжение", "Выписка", "Дата ", "ДАТА ", "*", "ПАО Сбербанк", "ИТОГО"
-        )
+        stop_prefixes = ("Продолжение", "Выписка", "Дата ", "ДАТА ", "*", "ПАО Сбербанк", "ИТОГО")
 
         parsed_items: list[dict[str, Any]] = []
         skipped_income = 0
@@ -287,10 +285,10 @@ class ExpenseTracker:
                     desc_parts.append(dm.group(3))
                     i += 1
                     if (
-                            i < len(lines)
-                            and not tx_line_re.match(lines[i])
-                            and not re.match(r"^\d{2}\.\d{2}\.\d{4}\b", lines[i])
-                            and not lines[i].startswith(stop_prefixes)
+                        i < len(lines)
+                        and not tx_line_re.match(lines[i])
+                        and not re.match(r"^\d{2}\.\d{2}\.\d{4}\b", lines[i])
+                        and not lines[i].startswith(stop_prefixes)
                     ):
                         desc_parts.append(lines[i])
                         i += 1
@@ -304,7 +302,9 @@ class ExpenseTracker:
             val = round(float(cleaned_num), 2)
             description = " ".join(desc_parts).strip() or category
             # Уникальный ключ с временем и кодом авторизации (чтобы одинаковые чеки в один день не склеивались)
-            unique_desc = f"[{tx_time} #{auth_code}] {description}" if auth_code else f"[{tx_time}] {description}"
+            unique_desc = (
+                f"[{tx_time} #{auth_code}] {description}" if auth_code else f"[{tx_time}] {description}"
+            )
 
             total_amount += val
             parsed_items.append(
@@ -346,8 +346,14 @@ def register_expense_tools(registry: ToolRegistry, tracker: ExpenseTracker) -> N
                         "properties": {
                             "amount": {"type": "number", "description": "Сумма в рублях."},
                             "category": {"type": "string", "description": "Категория расхода."},
-                            "description": {"type": "string", "description": "Краткое описание (где/что купили)."},
-                            "tx_date": {"type": "string", "description": "Дата YYYY-MM-DD (по умолчанию сегодня)."},
+                            "description": {
+                                "type": "string",
+                                "description": "Краткое описание (где/что купили).",
+                            },
+                            "tx_date": {
+                                "type": "string",
+                                "description": "Дата YYYY-MM-DD (по умолчанию сегодня).",
+                            },
                         },
                         "required": ["amount", "category"],
                     },
@@ -406,9 +412,7 @@ def register_expense_tools(registry: ToolRegistry, tracker: ExpenseTracker) -> N
         description="Импортирует списания из PDF-выписки СберБанка, лежащей в workspace/.",
         parameters={
             "type": "object",
-            "properties": {
-                "path": {"type": "string", "description": "Путь к PDF-выписке в workspace."}
-            },
+            "properties": {"path": {"type": "string", "description": "Путь к PDF-выписке в workspace."}},
             "required": ["path"],
         },
         handler=tracker.import_sber_pdf,

@@ -49,9 +49,9 @@ def _sanitize_fts_query(query: str) -> str:
 
 class MemoryStore:
     def __init__(
-            self,
-            db_path: str | Path,
-            gateway: LLMGatewayClient,
+        self,
+        db_path: str | Path,
+        gateway: LLMGatewayClient,
     ) -> None:
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -138,10 +138,10 @@ class MemoryStore:
         return summary, messages
 
     def save_session_state(
-            self,
-            session_id: str,
-            summary: str,
-            non_system_messages: list[dict[str, Any]],
+        self,
+        session_id: str,
+        summary: str,
+        non_system_messages: list[dict[str, Any]],
     ) -> None:
         self.ensure_session(session_id)
         now = _utc_now()
@@ -156,20 +156,17 @@ class MemoryStore:
             )
             conn.executemany(
                 "INSERT INTO session_messages(session_id, msg_json, created_at) VALUES (?, ?, ?)",
-                [
-                    (session_id, json.dumps(m, ensure_ascii=False), now)
-                    for m in non_system_messages
-                ],
+                [(session_id, json.dumps(m, ensure_ascii=False), now) for m in non_system_messages],
             )
 
     # --- Долговременная память (векторный поиск + FTS5) ---
 
     def save_memory(
-            self,
-            content: str,
-            category: str = "fact",
-            tags: str = "",
-            importance: int = 3,
+        self,
+        content: str,
+        category: str = "fact",
+        tags: str = "",
+        importance: int = 3,
     ) -> dict[str, Any]:
         clean_content = content.strip()
         if not clean_content:
@@ -206,10 +203,10 @@ class MemoryStore:
         return {"status": "saved", "id": mem_id, "category": category, "importance": importance}
 
     def search_memory(
-            self,
-            query: str,
-            category: str | None = None,
-            limit: int = 5,
+        self,
+        query: str,
+        category: str | None = None,
+        limit: int = 5,
     ) -> list[dict[str, Any]]:
         query_vec = self.gateway.create_embedding(query)
 
@@ -288,8 +285,10 @@ class MemoryStore:
     def clear_session(self, session_id: str) -> None:
         with self._connect() as conn:
             conn.execute("DELETE FROM session_messages WHERE session_id = ?", (session_id,))
-            conn.execute("UPDATE sessions SET summary = '', updated_at = ? WHERE session_id = ?",
-                         (_utc_now(), session_id))
+            conn.execute(
+                "UPDATE sessions SET summary = '', updated_at = ? WHERE session_id = ?",
+                (_utc_now(), session_id),
+            )
 
 
 def register_memory_tools(registry: ToolRegistry, memory: MemoryStore) -> None:
@@ -343,9 +342,7 @@ def register_memory_tools(registry: ToolRegistry, memory: MemoryStore) -> None:
         description="Удаляет устаревшую или ошибочную запись из долговременной памяти по её id.",
         parameters={
             "type": "object",
-            "properties": {
-                "memory_id": {"type": "integer", "description": "ID записи для удаления."}
-            },
+            "properties": {"memory_id": {"type": "integer", "description": "ID записи для удаления."}},
             "required": ["memory_id"],
         },
         handler=memory.delete_memory,

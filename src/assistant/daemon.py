@@ -36,10 +36,10 @@ _runtime_lock = asyncio.Lock()
 
 
 async def enqueue_chat_and_wait(
-        session_id: str,
-        message: str,
-        channel: str,
-        images: list[dict[str, str]] | None = None,
+    session_id: str,
+    message: str,
+    channel: str,
+    images: list[dict[str, str]] | None = None,
 ) -> str:
     rt = _rt()
     loop = asyncio.get_running_loop()
@@ -195,10 +195,7 @@ def api_expenses(month: str = "", exclude_transfers: bool = False) -> dict[str, 
     rt = _rt()
     rows = rt.expenses.list_expenses(month=month or None, limit=200)
     if exclude_transfers:
-        rows = [
-            r for r in rows
-            if not any(w in r["category"].lower() for w in ("перевод", "внесение"))
-        ]
+        rows = [r for r in rows if not any(w in r["category"].lower() for w in ("перевод", "внесение"))]
 
     total = round(sum(float(r["amount"]) for r in rows), 2)
     cats: dict[str, dict[str, Any]] = {}

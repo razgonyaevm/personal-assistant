@@ -116,11 +116,11 @@ class AssistantRuntime:
         return f"{base}\n\n{standards}" if standards else base
 
     def run_turn(
-            self,
-            session_id: str,
-            user_input: str,
-            channel: str,
-            images: list[dict[str, str]] | None = None,
+        self,
+        session_id: str,
+        user_input: str,
+        channel: str,
+        images: list[dict[str, str]] | None = None,
     ) -> str:
         self.gateway.channel = channel
         self.gateway.session_id = session_id

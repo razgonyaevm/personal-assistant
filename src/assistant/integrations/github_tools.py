@@ -29,9 +29,7 @@ class GitHubClient:
         return headers
 
     def _request(self, method: str, path: str, **kwargs: Any) -> Any:
-        with httpx.Client(
-                base_url=self.BASE_URL, headers=self._headers(), timeout=15.0
-        ) as client:
+        with httpx.Client(base_url=self.BASE_URL, headers=self._headers(), timeout=15.0) as client:
             resp = client.request(method, path, **kwargs)
             if resp.status_code >= 400:
                 raise RuntimeError(f"GitHub API {resp.status_code}: {resp.text[:400]}")
@@ -39,9 +37,7 @@ class GitHubClient:
 
     def _require_token(self) -> None:
         if not self.token:
-            raise PermissionError(
-                "Для этой операции требуется GITHUB_TOKEN в файле .env."
-            )
+            raise PermissionError("Для этой операции требуется GITHUB_TOKEN в файле .env.")
 
     # --- Поиск и чтение ---
 
@@ -77,13 +73,11 @@ class GitHubClient:
         }
 
     def list_files(
-            self, owner: str, repo: str, path: str = "", ref: str | None = None
+        self, owner: str, repo: str, path: str = "", ref: str | None = None
     ) -> list[dict[str, Any]]:
         params = {"ref": ref} if ref else {}
         clean_path = path.strip("/")
-        data = self._request(
-            "GET", f"/repos/{owner}/{repo}/contents/{clean_path}", params=params
-        )
+        data = self._request("GET", f"/repos/{owner}/{repo}/contents/{clean_path}", params=params)
         if not isinstance(data, list):
             return [{"name": data["name"], "path": data["path"], "type": data["type"]}]
         return [
@@ -96,13 +90,9 @@ class GitHubClient:
             for item in data
         ]
 
-    def read_file(
-            self, owner: str, repo: str, path: str, ref: str | None = None
-    ) -> dict[str, Any]:
+    def read_file(self, owner: str, repo: str, path: str, ref: str | None = None) -> dict[str, Any]:
         params = {"ref": ref} if ref else {}
-        data = self._request(
-            "GET", f"/repos/{owner}/{repo}/contents/{path.strip('/')}", params=params
-        )
+        data = self._request("GET", f"/repos/{owner}/{repo}/contents/{path.strip('/')}", params=params)
         if isinstance(data, list):
             raise ValueError(f"'{path}' — это директория. Используйте github_list_files.")
         content = base64.b64decode(data["content"]).decode("utf-8", errors="replace")
@@ -113,7 +103,7 @@ class GitHubClient:
         }
 
     def list_commits(
-            self, owner: str, repo: str, branch: str | None = None, limit: int = 8
+        self, owner: str, repo: str, branch: str | None = None, limit: int = 8
     ) -> list[dict[str, Any]]:
         params: dict[str, Any] = {"per_page": max(1, min(20, limit))}
         if branch:
@@ -130,11 +120,11 @@ class GitHubClient:
         ]
 
     def list_issues(
-            self,
-            owner: str,
-            repo: str,
-            state: str = "open",
-            limit: int = 10,
+        self,
+        owner: str,
+        repo: str,
+        state: str = "open",
+        limit: int = 10,
     ) -> list[dict[str, Any]]:
         items = self._request(
             "GET",
@@ -156,16 +146,14 @@ class GitHubClient:
     # --- Запись: ветки, файлы с коммитом, PR, issues ---
 
     def create_branch(
-            self,
-            owner: str,
-            repo: str,
-            new_branch: str,
-            from_branch: str = "main",
+        self,
+        owner: str,
+        repo: str,
+        new_branch: str,
+        from_branch: str = "main",
     ) -> dict[str, Any]:
         self._require_token()
-        ref_data = self._request(
-            "GET", f"/repos/{owner}/{repo}/git/ref/heads/{from_branch}"
-        )
+        ref_data = self._request("GET", f"/repos/{owner}/{repo}/git/ref/heads/{from_branch}")
         sha = ref_data["object"]["sha"]
         created = self._request(
             "POST",
@@ -175,13 +163,13 @@ class GitHubClient:
         return {"ref": created["ref"], "sha": created["object"]["sha"][:7]}
 
     def upsert_file(
-            self,
-            owner: str,
-            repo: str,
-            path: str,
-            content: str,
-            message: str,
-            branch: str = "main",
+        self,
+        owner: str,
+        repo: str,
+        path: str,
+        content: str,
+        message: str,
+        branch: str = "main",
     ) -> dict[str, Any]:
         self._require_token()
         clean_path = path.strip("/")
@@ -207,9 +195,7 @@ class GitHubClient:
         if existing_sha:
             payload["sha"] = existing_sha
 
-        res = self._request(
-            "PUT", f"/repos/{owner}/{repo}/contents/{clean_path}", json=payload
-        )
+        res = self._request("PUT", f"/repos/{owner}/{repo}/contents/{clean_path}", json=payload)
         return {
             "status": "updated" if existing_sha else "created",
             "path": res["content"]["path"],
@@ -232,10 +218,7 @@ class GitHubClient:
         q = query.strip().lower()
         if q:
             repos = [
-                r
-                for r in repos
-                if q in r["full_name"].lower()
-                   or q in (r.get("description") or "").lower()
+                r for r in repos if q in r["full_name"].lower() or q in (r.get("description") or "").lower()
             ]
         return [
             {
@@ -249,11 +232,11 @@ class GitHubClient:
         ]
 
     def list_pull_requests(
-            self,
-            owner: str,
-            repo: str,
-            state: str = "open",
-            limit: int = 10,
+        self,
+        owner: str,
+        repo: str,
+        state: str = "open",
+        limit: int = 10,
     ) -> list[dict[str, Any]]:
         prs = self._request(
             "GET",
@@ -276,13 +259,13 @@ class GitHubClient:
         ]
 
     def create_pull_request(
-            self,
-            owner: str,
-            repo: str,
-            title: str,
-            head: str,
-            base: str = "main",
-            body: str = "",
+        self,
+        owner: str,
+        repo: str,
+        title: str,
+        head: str,
+        base: str = "main",
+        body: str = "",
     ) -> dict[str, Any]:
         self._require_token()
         pr = self._request(
@@ -298,11 +281,11 @@ class GitHubClient:
         }
 
     def create_issue(
-            self,
-            owner: str,
-            repo: str,
-            title: str,
-            body: str = "",
+        self,
+        owner: str,
+        repo: str,
+        title: str,
+        body: str = "",
     ) -> dict[str, Any]:
         self._require_token()
         issue = self._request(
@@ -317,9 +300,7 @@ class GitHubClient:
         }
 
 
-def register_github_tools(
-        registry: ToolRegistry, gh: GitHubClient | None = None
-) -> None:
+def register_github_tools(registry: ToolRegistry, gh: GitHubClient | None = None) -> None:
     client = gh or GitHubClient()
 
     registry.register(
@@ -494,8 +475,14 @@ def register_github_tools(
         parameters={
             "type": "object",
             "properties": {
-                "query": {"type": "string", "description": "Фильтр по названию (опционально, например 'xv6')."},
-                "limit": {"type": "integer", "description": "Сколько репозиториев вернуть (по умолчанию 20)."},
+                "query": {
+                    "type": "string",
+                    "description": "Фильтр по названию (опционально, например 'xv6').",
+                },
+                "limit": {
+                    "type": "integer",
+                    "description": "Сколько репозиториев вернуть (по умолчанию 20).",
+                },
             },
             "required": [],
         },

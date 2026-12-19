@@ -105,9 +105,7 @@ def show_notifications(client: httpx.Client) -> None:
     except Exception:
         return
     for n in notes:
-        console.print(
-            Panel(n["text"], title=f"Уведомление ({n['source']})", border_style="yellow")
-        )
+        console.print(Panel(n["text"], title=f"Уведомление ({n['source']})", border_style="yellow"))
 
 
 def show_tasks(client: httpx.Client) -> None:

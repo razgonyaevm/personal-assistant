@@ -15,10 +15,10 @@ load_dotenv()
 
 class GitLabClient:
     def __init__(
-            self,
-            base_url: str | None = None,
-            token: str | None = None,
-            ssl_verify: bool | None = None,
+        self,
+        base_url: str | None = None,
+        token: str | None = None,
+        ssl_verify: bool | None = None,
     ) -> None:
         raw_url = base_url or os.getenv("GITLAB_URL", "")
         self.host_url = raw_url.rstrip("/")
@@ -49,8 +49,9 @@ class GitLabClient:
 
     def _request(self, method: str, path: str, **kwargs: Any) -> Any:
         self._require_auth()
-        with httpx.Client(base_url=self.api_url, headers=self._headers(), timeout=18.0,
-                          verify=self.ssl_verify) as client:
+        with httpx.Client(
+            base_url=self.api_url, headers=self._headers(), timeout=18.0, verify=self.ssl_verify
+        ) as client:
             resp = client.request(method, path, **kwargs)
             if resp.status_code >= 400:
                 raise RuntimeError(f"GitLab API {resp.status_code}: {resp.text[:400]}")
@@ -92,10 +93,10 @@ class GitLabClient:
         }
 
     def list_files(
-            self,
-            project: str | int,
-            path: str = "",
-            ref: str | None = None,
+        self,
+        project: str | int,
+        path: str = "",
+        ref: str | None = None,
     ) -> list[dict[str, Any]]:
         pid = self._encode_id(project)
         params: dict[str, Any] = {"per_page": 50}
@@ -115,10 +116,10 @@ class GitLabClient:
         ]
 
     def read_file(
-            self,
-            project: str | int,
-            file_path: str,
-            ref: str | None = None,
+        self,
+        project: str | int,
+        file_path: str,
+        ref: str | None = None,
     ) -> dict[str, Any]:
         pid = self._encode_id(project)
         fpath = urllib.parse.quote(file_path.strip("/"), safe="")
@@ -141,10 +142,10 @@ class GitLabClient:
         }
 
     def list_commits(
-            self,
-            project: str | int,
-            ref: str | None = None,
-            limit: int = 8,
+        self,
+        project: str | int,
+        ref: str | None = None,
+        limit: int = 8,
     ) -> list[dict[str, Any]]:
         pid = self._encode_id(project)
         params: dict[str, Any] = {"per_page": max(1, min(20, limit))}
@@ -162,10 +163,10 @@ class GitLabClient:
         ]
 
     def list_merge_requests(
-            self,
-            project: str | int,
-            state: str = "opened",
-            limit: int = 8,
+        self,
+        project: str | int,
+        state: str = "opened",
+        limit: int = 8,
     ) -> list[dict[str, Any]]:
         pid = self._encode_id(project)
         params = {"state": state, "per_page": max(1, min(15, limit))}
@@ -184,10 +185,10 @@ class GitLabClient:
         ]
 
     def create_branch(
-            self,
-            project: str | int,
-            new_branch: str,
-            from_ref: str = "main",
+        self,
+        project: str | int,
+        new_branch: str,
+        from_ref: str = "main",
     ) -> dict[str, Any]:
         pid = self._encode_id(project)
         res = self._request(
@@ -198,12 +199,12 @@ class GitLabClient:
         return {"name": res["name"], "commit": res["commit"]["short_id"]}
 
     def upsert_file(
-            self,
-            project: str | int,
-            file_path: str,
-            content: str,
-            commit_message: str,
-            branch: str = "main",
+        self,
+        project: str | int,
+        file_path: str,
+        content: str,
+        commit_message: str,
+        branch: str = "main",
     ) -> dict[str, Any]:
         pid = self._encode_id(project)
         clean_path = file_path.strip("/")
@@ -245,12 +246,12 @@ class GitLabClient:
         }
 
     def create_merge_request(
-            self,
-            project: str | int,
-            source_branch: str,
-            target_branch: str = "main",
-            title: str = "Merge Request",
-            description: str = "",
+        self,
+        project: str | int,
+        source_branch: str,
+        target_branch: str = "main",
+        title: str = "Merge Request",
+        description: str = "",
     ) -> dict[str, Any]:
         pid = self._encode_id(project)
         payload = {
@@ -268,9 +269,9 @@ class GitLabClient:
         }
 
     def get_latest_pipeline(
-            self,
-            project: str | int,
-            ref: str | None = None,
+        self,
+        project: str | int,
+        ref: str | None = None,
     ) -> dict[str, Any]:
         """Проверяет статус сборки/тестов CI/CD пайплайна (супер-полезно для проверки дз в Т-Академии)."""
         pid = self._encode_id(project)
@@ -286,10 +287,7 @@ class GitLabClient:
         detail = self._request("GET", f"/projects/{pid}/pipelines/{p_id}")
         jobs = self._request("GET", f"/projects/{pid}/pipelines/{p_id}/jobs")
 
-        jobs_summary = [
-            {"name": j["name"], "stage": j["stage"], "status": j["status"]}
-            for j in jobs[:8]
-        ]
+        jobs_summary = [{"name": j["name"], "stage": j["stage"], "status": j["status"]} for j in jobs[:8]]
 
         return {
             "pipeline_id": detail["id"],
@@ -302,9 +300,7 @@ class GitLabClient:
         }
 
 
-def register_gitlab_tools(
-        registry: ToolRegistry, client: GitLabClient | None = None
-) -> None:
+def register_gitlab_tools(registry: ToolRegistry, client: GitLabClient | None = None) -> None:
     gl = client or GitLabClient()
 
     registry.register(
@@ -330,7 +326,10 @@ def register_gitlab_tools(
         parameters={
             "type": "object",
             "properties": {
-                "project": {"type": "string", "description": "Путь к проекту (например 'python-course/lab1') или ID."}
+                "project": {
+                    "type": "string",
+                    "description": "Путь к проекту (например 'python-course/lab1') или ID.",
+                }
             },
             "required": ["project"],
         },
@@ -344,7 +343,10 @@ def register_gitlab_tools(
             "type": "object",
             "properties": {
                 "project": {"type": "string", "description": "Путь к проекту или ID."},
-                "path": {"type": "string", "description": "Относительный путь к подпапке (по умолчанию корень '')."},
+                "path": {
+                    "type": "string",
+                    "description": "Относительный путь к подпапке (по умолчанию корень '').",
+                },
                 "ref": {"type": "string", "description": "Ветка (по умолчанию default branch)."},
             },
             "required": ["project"],

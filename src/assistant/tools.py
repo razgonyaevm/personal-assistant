@@ -28,11 +28,11 @@ class ToolRegistry:
         self._tools: dict[str, ToolDefinition] = {}
 
     def register(
-            self,
-            name: str,
-            description: str,
-            parameters: dict[str, Any],
-            handler: Callable[..., Any],
+        self,
+        name: str,
+        description: str,
+        parameters: dict[str, Any],
+        handler: Callable[..., Any],
     ) -> None:
         self._tools[name] = ToolDefinition(
             name=name,
@@ -53,11 +53,7 @@ class ToolRegistry:
             )
 
         try:
-            args = (
-                json.loads(raw_arguments)
-                if isinstance(raw_arguments, str)
-                else raw_arguments
-            )
+            args = json.loads(raw_arguments) if isinstance(raw_arguments, str) else raw_arguments
             if not isinstance(args, dict):
                 raise ValueError("Аргументы инструмента должны быть JSON-объектом")
             result = tool.handler(**args)

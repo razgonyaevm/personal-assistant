@@ -31,11 +31,11 @@ def estimate_tokens(messages: list[dict[str, Any]]) -> int:
 
 class ContextManager:
     def __init__(
-            self,
-            gateway: LLMGatewayClient,
-            max_context_tokens: int = 32_000,
-            compact_trigger_ratio: float = 0.75,
-            keep_recent_messages: int = 8,
+        self,
+        gateway: LLMGatewayClient,
+        max_context_tokens: int = 32_000,
+        compact_trigger_ratio: float = 0.75,
+        keep_recent_messages: int = 8,
     ) -> None:
         self.gateway = gateway
         self.max_context_tokens = max_context_tokens
@@ -77,11 +77,7 @@ class ContextManager:
         recent = non_system[split_idx:]
 
         serialized = json.dumps(to_summarize, ensure_ascii=False, indent=2)
-        prev_summary_block = (
-            f"Предыдущее резюме диалога:\n{self.summary}\n\n"
-            if self.summary
-            else ""
-        )
+        prev_summary_block = f"Предыдущее резюме диалога:\n{self.summary}\n\n" if self.summary else ""
 
         prompt = (
             f"{prev_summary_block}"
@@ -106,10 +102,7 @@ class ContextManager:
         self.summary = (res["choices"][0]["message"].get("content") or "").strip()
 
         # Собираем обновлённый список сообщений
-        base_system = [
-            m for m in system_msgs
-            if not str(m.get("content", "")).startswith("[Сжатый контекст")
-        ]
+        base_system = [m for m in system_msgs if not str(m.get("content", "")).startswith("[Сжатый контекст")]
         summary_msg = {
             "role": "system",
             "content": f"[Сжатый контекст предыдущего диалога]\n{self.summary}",

@@ -19,9 +19,7 @@ class Settings:
     tg_session_file: str = os.getenv("TG_SESSION_FILE", "data/tg_session.txt")
 
     otel_enabled: bool = os.getenv("OTEL_ENABLED", "true").lower() == "true"
-    phoenix_endpoint: str = os.getenv(
-        "PHOENIX_OTLP_ENDPOINT", "http://127.0.0.1:6006/v1/traces"
-    )
+    phoenix_endpoint: str = os.getenv("PHOENIX_OTLP_ENDPOINT", "http://127.0.0.1:6006/v1/traces")
     service_name: str = os.getenv("OTEL_SERVICE_NAME", "personal-assistant")
     log_file: str = os.getenv("ASSISTANT_LOG_FILE", "logs/assistant.jsonl")
 

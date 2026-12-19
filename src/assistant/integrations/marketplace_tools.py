@@ -99,9 +99,9 @@ def _search_wb_api(query: str, limit: int) -> list[dict[str, Any]]:
 
 
 def _search_via_ddgs(
-        marketplace: str,
-        query: str,
-        limit: int,
+    marketplace: str,
+    query: str,
+    limit: int,
 ) -> list[dict[str, Any]]:
     domain_filter = MARKETPLACE_DOMAINS[marketplace]
     full_query = f"{domain_filter} {query} цена"
@@ -134,9 +134,9 @@ def _search_via_ddgs(
 
 
 def _search_single_marketplace(
-        marketplace: str,
-        query: str,
-        limit: int,
+    marketplace: str,
+    query: str,
+    limit: int,
 ) -> list[dict[str, Any]]:
     if marketplace == "wildberries":
         try:
@@ -149,12 +149,12 @@ def _search_single_marketplace(
 
 
 def marketplace_search(
-        query: str,
-        marketplaces: list[str] | None = None,
-        min_price: int | None = None,
-        max_price: int | None = None,
-        sort_by: str = "relevance",
-        limit_per_marketplace: int = 4,
+    query: str,
+    marketplaces: list[str] | None = None,
+    min_price: int | None = None,
+    max_price: int | None = None,
+    sort_by: str = "relevance",
+    limit_per_marketplace: int = 4,
 ) -> dict[str, Any]:
     targets = [
         m.lower().strip()
@@ -162,19 +162,14 @@ def marketplace_search(
         if m.lower().strip() in MARKETPLACE_DOMAINS
     ]
     if not targets:
-        return {
-            "error": f"Укажите хотя бы один маркетплейс из: {list(MARKETPLACE_DOMAINS.keys())}"
-        }
+        return {"error": f"Укажите хотя бы один маркетплейс из: {list(MARKETPLACE_DOMAINS.keys())}"}
 
     limit = max(1, min(8, int(limit_per_marketplace)))
     all_items: list[dict[str, Any]] = []
     errors: dict[str, str] = {}
 
     with ThreadPoolExecutor(max_workers=len(targets)) as pool:
-        futures = {
-            pool.submit(_search_single_marketplace, mp, query, limit): mp
-            for mp in targets
-        }
+        futures = {pool.submit(_search_single_marketplace, mp, query, limit): mp for mp in targets}
         for fut in as_completed(futures):
             mp = futures[fut]
             try:
@@ -194,13 +189,9 @@ def marketplace_search(
         filtered.append(item)
 
     if sort_by == "price_asc":
-        filtered.sort(
-            key=lambda x: (x["price_rub"] is None, x["price_rub"] or 0)
-        )
+        filtered.sort(key=lambda x: (x["price_rub"] is None, x["price_rub"] or 0))
     elif sort_by == "price_desc":
-        filtered.sort(
-            key=lambda x: (x["price_rub"] is None, -(x["price_rub"] or 0))
-        )
+        filtered.sort(key=lambda x: (x["price_rub"] is None, -(x["price_rub"] or 0)))
 
     return {
         "query": query,
@@ -290,9 +281,7 @@ def register_marketplace_tools(registry: ToolRegistry) -> None:
         description="Получает подробности о конкретном товаре по URL карточки (цена, рейтинг, остатки).",
         parameters={
             "type": "object",
-            "properties": {
-                "url": {"type": "string", "description": "URL товара на маркетплейсе."}
-            },
+            "properties": {"url": {"type": "string", "description": "URL товара на маркетплейсе."}},
             "required": ["url"],
         },
         handler=marketplace_inspect_product,

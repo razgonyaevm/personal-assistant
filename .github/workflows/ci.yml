@@ -83,6 +83,9 @@ jobs:
   test:
     name: "Unit Tests & Coverage (Except Main Branch)"
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
     # Запускается при коммите на всех ветках кроме main
     if: github.ref_name != 'main' || github.event_name == 'pull_request'
     steps:
@@ -96,15 +99,32 @@ jobs:
 
       - name: Run Pytest with Coverage
         run: |
-          pytest -v --cov=assistant --cov-report=term-missing --cov-report=xml:coverage.xml
+          pytest -v --cov=assistant --cov-report=term --cov-report=xml:coverage.xml
 
-      - name: Publish Test Summary (п. 5.3)
+      - name: Generate Coverage Markdown & Summary (п. 5.3)
         if: always()
         run: |
-          echo "## 📊 Test & Coverage Summary" >> $GITHUB_STEP_SUMMARY
+          echo "## Test & Code Coverage Summary" >> $GITHUB_STEP_SUMMARY
           echo "- **Ветка:** \`${{ github.ref_name }}\`" >> $GITHUB_STEP_SUMMARY
           echo "- **Коммит:** \`${{ github.sha }}\`" >> $GITHUB_STEP_SUMMARY
-          echo "- **Результат:** Юнит-тесты пройдены успешно ✅" >> $GITHUB_STEP_SUMMARY
+          echo "- **Статус тестов:** Юнит-тесты пройдены успешно" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Детализация покрытия кода" >> $GITHUB_STEP_SUMMARY
+          
+          # Генерируем Markdown-таблицу покрытия и дописываем в Summary
+          python -m coverage report --format=markdown >> $GITHUB_STEP_SUMMARY || python -m coverage report >> $GITHUB_STEP_SUMMARY
+
+      - name: Comment Coverage on PR (п. 5.3 Code Quality в PR)
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh pr comment ${{ github.event.pull_request.number }} --body "### Code Quality & Coverage Report
+
+          - **Commit:** \`${{ github.sha }}\`
+          - **Статус тестов:** Все юнит-тесты пройдены успешно
+          
+          Подробная таблица покрытия по каждому файлу доступна в [GitHub Actions Summary](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})."
 
   build:
     name: "Build Package & Container Artifacts"

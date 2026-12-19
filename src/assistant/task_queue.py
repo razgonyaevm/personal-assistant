@@ -129,13 +129,22 @@ class TaskQueue:
             return int(cur.lastrowid)
 
     def pop_notifications_for(self, channel: str) -> list[dict[str, Any]]:
-        col = "delivered_tg" if channel == "telegram" else "delivered_cli"
         with self._connect() as conn:
             conn.execute("BEGIN IMMEDIATE;")
-            rows = conn.execute(f"SELECT * FROM notifications WHERE {col} = 0 ORDER BY id ASC").fetchall()
-            if rows:
-                ids = [(r["id"],) for r in rows]
-                conn.executemany(f"UPDATE notifications SET {col} = 1 WHERE id = ?", ids)
+            if channel == "telegram":
+                rows = conn.execute(
+                    "SELECT * FROM notifications WHERE delivered_tg = 0 ORDER BY id ASC"
+                ).fetchall()
+                if rows:
+                    ids = [(r["id"],) for r in rows]
+                    conn.executemany("UPDATE notifications SET delivered_tg = 1 WHERE id = ?", ids)
+            else:
+                rows = conn.execute(
+                    "SELECT * FROM notifications WHERE delivered_cli = 0 ORDER BY id ASC"
+                ).fetchall()
+                if rows:
+                    ids = [(r["id"],) for r in rows]
+                    conn.executemany("UPDATE notifications SET delivered_cli = 1 WHERE id = ?", ids)
             conn.commit()
             return [dict(r) for r in rows]
 

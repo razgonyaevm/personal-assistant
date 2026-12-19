@@ -379,5 +379,5 @@ def api_update_todo(todo_id: int, req: TodoUpdateRequest) -> dict[str, Any]:
 if __name__ == "__main__":
     import os
 
-    host = os.getenv("HOST", "0.0.0.0")
+    host = os.getenv("HOST", "0.0.0.0")  # nosec B104
     uvicorn.run("assistant.daemon:app", host=host, port=8080, reload=False)

@@ -1,24 +1,20 @@
 from __future__ import annotations
 
-from contextlib import suppress
-from assistant.telegram_bot import start_telegram_services
-
+import asyncio
+from contextlib import asynccontextmanager, suppress
 from pathlib import Path
-from fastapi.responses import HTMLResponse
+from typing import Any
 
-from assistant.web_auth import require_dashboard_auth
+import uvicorn
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.responses import HTMLResponse
+from pydantic import BaseModel
 
 from assistant.integrations.weather_tools import get_weather_forecast
-
-import asyncio
-from contextlib import asynccontextmanager
-from typing import Any
-from fastapi import FastAPI, HTTPException, Depends
-from pydantic import BaseModel
-import uvicorn
-
 from assistant.observability import log_event
 from assistant.runtime import AssistantRuntime
+from assistant.telegram_bot import start_telegram_services
+from assistant.web_auth import require_dashboard_auth
 
 
 class ChatRequest(BaseModel):

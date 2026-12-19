@@ -1,11 +1,11 @@
 from __future__ import annotations
 
 import atexit
-from datetime import datetime, timezone
 import json
-from pathlib import Path
 import sqlite3
 import threading
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 from opentelemetry import trace

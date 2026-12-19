@@ -2,10 +2,11 @@ from __future__ import annotations
 
 import base64
 import os
-from typing import Any
 import urllib.parse
-from dotenv import load_dotenv
+from typing import Any
+
 import httpx
+from dotenv import load_dotenv
 
 from assistant.tools import ToolRegistry
 

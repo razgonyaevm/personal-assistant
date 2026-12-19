@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-from html.parser import HTMLParser
 import re
+from html.parser import HTMLParser
 from typing import Any
-from ddgs import DDGS
+
 import httpx
+from ddgs import DDGS
 
 from assistant.tools import ToolRegistry
 

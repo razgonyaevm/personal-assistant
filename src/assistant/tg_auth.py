@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 from getpass import getpass
 from pathlib import Path
+
 import qrcode
 from telethon import TelegramClient
 from telethon.errors import SessionPasswordNeededError

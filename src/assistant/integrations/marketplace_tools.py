@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor, as_completed
 import re
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any
-from ddgs import DDGS
+
 import httpx
+from ddgs import DDGS
 
 from assistant.integrations.web_search import fetch_webpage
 from assistant.tools import ToolRegistry

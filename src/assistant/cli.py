@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+
 import httpx
 from prompt_toolkit import PromptSession
 from prompt_toolkit.completion import Completer, Completion

@@ -1,15 +1,13 @@
 from __future__ import annotations
 
-from datetime import datetime
-from typing import Any
-
 import time
-from assistant.observability import get_tracer, log_event
+from typing import Any
 
 from assistant.config import settings
 from assistant.context import ContextManager
 from assistant.gateway import LLMGatewayClient
 from assistant.memory import MemoryStore
+from assistant.observability import get_tracer, log_event
 from assistant.tools import ToolRegistry
 
 

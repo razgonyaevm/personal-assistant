@@ -1,15 +1,16 @@
 from __future__ import annotations
 
-from datetime import date, datetime, time, timedelta
 import os
-from pathlib import Path
 import sqlite3
+from datetime import date, datetime, time, timedelta
+from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
-from dotenv import load_dotenv
+
 import httpx
 import icalendar
 import recurring_ical_events
+from dotenv import load_dotenv
 
 from assistant.tools import ToolRegistry
 

@@ -4,7 +4,6 @@ import json
 import sys
 from typing import Any
 
-
 TOOLS = [
     {
         "name": "text_metrics",

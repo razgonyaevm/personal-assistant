@@ -1,17 +1,18 @@
 from __future__ import annotations
 
-from datetime import datetime, timedelta
 import email
+import imaplib
+import os
+import re
+import smtplib
+from datetime import datetime, timedelta
 from email.header import decode_header
 from email.message import EmailMessage
 from email.utils import parseaddr
 from html.parser import HTMLParser
-import imaplib
-import os
 from pathlib import Path
-import re
-import smtplib
 from typing import Any
+
 from dotenv import load_dotenv
 
 from assistant.tools import ToolRegistry

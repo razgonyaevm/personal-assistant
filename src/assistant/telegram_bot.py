@@ -1,27 +1,29 @@
 from __future__ import annotations
 
-import html
-import re
-import io
-
-from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo, MenuButtonWebApp
-
-import base64
-from datetime import datetime
-from pathlib import Path
-from assistant.integrations.vision_tools import IMAGE_EXTENSIONS, guess_mime_type
-
 import asyncio
+import base64
+import html
+import io
+import re
 from contextlib import suppress
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Awaitable, Callable
 
 from aiogram import Bot, Dispatcher, F, Router
 from aiogram.enums import ChatAction
 from aiogram.filters import Command
-from aiogram.types import BotCommand, Message
+from aiogram.types import (
+    BotCommand,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    MenuButtonWebApp,
+    Message,
+    WebAppInfo,
+)
 
 from assistant.config import settings
+from assistant.integrations.vision_tools import IMAGE_EXTENSIONS, guess_mime_type
 from assistant.observability import log_event
 from assistant.runtime import AssistantRuntime
 

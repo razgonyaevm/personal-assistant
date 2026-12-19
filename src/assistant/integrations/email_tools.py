@@ -232,7 +232,7 @@ class EmailClient:
     ) -> list[dict[str, Any]]:
         limit = max(1, min(30, int(limit)))
         with self._connect_imap() as imap:
-            typ, _ = imap.select(_quote_mailbox(folder), readonly=True)
+            typ, _ = imap.select(self._resolve_folder(imap, folder), readonly=True)
             if typ != "OK":
                 raise RuntimeError(f"Не удалось открыть папку '{folder}'.")
 
@@ -282,7 +282,7 @@ class EmailClient:
 
         limit = max(1, min(20, int(limit)))
         with self._connect_imap() as imap:
-            typ, _ = imap.select(_quote_mailbox(folder), readonly=True)
+            typ, _ = imap.select(self._resolve_folder(imap, folder), readonly=True)
             if typ != "OK":
                 raise RuntimeError(f"Не удалось открыть папку '{folder}'.")
 
@@ -325,7 +325,7 @@ class EmailClient:
     ) -> dict[str, Any]:
         clean_uid = str(uid).strip()
         with self._connect_imap() as imap:
-            typ, _ = imap.select(_quote_mailbox(folder), readonly=True)
+            typ, _ = imap.select(self._resolve_folder(imap, folder), readonly=True)
             if typ != "OK":
                 raise RuntimeError(f"Не удалось открыть папку '{folder}'.")
 
@@ -360,7 +360,7 @@ class EmailClient:
     ) -> dict[str, Any]:
         clean_uid = str(uid).strip()
         with self._connect_imap() as imap:
-            typ, _ = imap.select(_quote_mailbox(folder), readonly=True)
+            typ, _ = imap.select(self._resolve_folder(imap, folder), readonly=True)
             if typ != "OK":
                 raise RuntimeError(f"Не удалось открыть папку '{folder}'.")
 
@@ -410,7 +410,7 @@ class EmailClient:
 
         op = "+FLAGS" if mark_as_read else "-FLAGS"
         with self._connect_imap() as imap:
-            typ, _ = imap.select(_quote_mailbox(folder), readonly=False)
+            typ, _ = imap.select(self._resolve_folder(imap, folder), readonly=False)
             if typ != "OK":
                 raise RuntimeError(f"Не удалось открыть папку '{folder}'.")
             uid_str = ",".join(uid_list)
@@ -437,7 +437,7 @@ class EmailClient:
         uid_str = ",".join(uid_list)
         with self._connect_imap() as imap:
             trash_box = self._find_trash_mailbox(imap)
-            typ, _ = imap.select(_quote_mailbox(folder), readonly=False)
+            typ, _ = imap.select(self._resolve_folder(imap, folder), readonly=False)
             if typ != "OK":
                 raise RuntimeError(f"Не удалось открыть папку '{folder}'.")
 
@@ -461,6 +461,42 @@ class EmailClient:
                                 for h in headers
                             ] or uid_list,
         }
+
+    def _resolve_folder(self, imap: imaplib.IMAP4_SSL, folder: str) -> str:
+        clean = folder.strip()
+        if clean.isascii():
+            return _quote_mailbox(clean)
+
+        # Маппинг популярных русских названий папок на системные флаги IMAP RFC 6154
+        alias_to_flag = {
+            "входящие": None,
+            "важное": "\\important",
+            "важные": "\\important",
+            "отправленные": "\\sent",
+            "черновики": "\\drafts",
+            "спам": "\\junk",
+            "корзина": "\\trash",
+            "вся почта": "\\all",
+        }
+        low = clean.lower()
+        if low == "входящие":
+            return "INBOX"
+
+        flag = alias_to_flag.get(low)
+        if flag:
+            typ, data = imap.list()
+            if typ == "OK" and data:
+                for item in data:
+                    if not isinstance(item, bytes):
+                        continue
+                    line = item.decode("utf-8", errors="replace")
+                    m = re.match(r'^\(([^)]*)\)\s+(?:"[^"]*"|NIL)\s+(.+)$', line)
+                    if m and flag in m.group(1).lower():
+                        return _quote_mailbox(m.group(2).strip())
+
+        raise ValueError(
+            f"Папка почты '{folder}' содержит кириллицу и не найдена. Используйте 'INBOX' или стандартное имя папки."
+        )
 
     def send_email(
             self,
@@ -498,7 +534,7 @@ class EmailClient:
         if reply_to_uid:
             try:
                 with self._connect_imap() as imap:
-                    imap.select(_quote_mailbox(folder), readonly=True)
+                    imap.select(self._resolve_folder(imap, folder), readonly=True)
                     typ, raw = imap.uid("FETCH", str(reply_to_uid).strip(),
                                         "(BODY.PEEK[HEADER.FIELDS (MESSAGE-ID REFERENCES)])")
                     if typ == "OK" and raw and isinstance(raw[0], tuple):

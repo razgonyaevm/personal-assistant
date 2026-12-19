@@ -94,6 +94,8 @@ services:
       EMAIL_SMTP_HOST: ${EMAIL_SMTP_HOST:-smtp.gmail.com}
       EMAIL_SMTP_PORT: ${EMAIL_SMTP_PORT:-465}
       TELEGRAM_WEBAPP_URL: ${TELEGRAM_WEBAPP_URL:-}
+      TG_API_ID: ${TG_API_ID:-0}
+      TG_API_HASH: ${TG_API_HASH:-}
     volumes:
       - ./data:/app/data
       - ./workspace:/app/workspace

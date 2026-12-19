@@ -13,6 +13,9 @@ class Settings:
     fast_model: str = os.getenv("ASSISTANT_FAST_MODEL", "assistant-fast")
     embed_model: str = os.getenv("ASSISTANT_EMBED_MODEL", "assistant-embed")
     web_app_url: str = os.getenv("TELEGRAM_WEBAPP_URL", "")
+    tg_api_id: int = int(os.getenv("TG_API_ID", "0") or 0)
+    tg_api_hash: str = os.getenv("TG_API_HASH", "")
+    tg_session_file: str = os.getenv("TG_SESSION_FILE", "data/tg_session.txt")
 
     otel_enabled: bool = os.getenv("OTEL_ENABLED", "true").lower() == "true"
     phoenix_endpoint: str = os.getenv(

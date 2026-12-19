@@ -124,12 +124,28 @@ async def _reminder_loop(rt: AssistantRuntime) -> None:
         await asyncio.sleep(10)
 
 
+async def _tg_radar_loop(rt: AssistantRuntime) -> None:
+    """Раз в 3 минуты проверяет отслеживаемые чаты/каналы на важные сообщения."""
+    while True:
+        try:
+            alerts = await asyncio.to_thread(rt.tg_user.poll_watches)
+            for item in alerts:
+                rt.queue.push_notification(
+                    source=f"TG Радар: {item['chat_title']}",
+                    text=item["text"],
+                )
+        except Exception as exc:
+            log_event("tg_radar.error", level="ERROR", error=str(exc))
+        await asyncio.sleep(180)
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     global runtime
     runtime = AssistantRuntime()
     worker_task = asyncio.create_task(_task_worker(runtime))
     reminder_task = asyncio.create_task(_reminder_loop(runtime))
+    radar_task = asyncio.create_task(_tg_radar_loop(runtime))
     tg_bundle = await start_telegram_services(runtime, enqueue_chat_and_wait, compact_session)
     try:
         yield
@@ -144,7 +160,7 @@ async def lifespan(_: FastAPI):
                     await t
             await bot.session.close()
 
-        for t in (worker_task, reminder_task):
+        for t in (worker_task, reminder_task, radar_task):
             t.cancel()
             with suppress(asyncio.CancelledError):
                 await t

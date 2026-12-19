@@ -28,6 +28,7 @@ from assistant.integrations.email_tools import register_email_tools
 from assistant.integrations.vision_tools import register_vision_tools
 from assistant.integrations.expense_tools import register_expense_tools, ExpenseTracker
 from assistant.integrations.todo_tools import TodoManager, register_todo_tools
+from assistant.integrations.tg_user_tools import TelegramUserManager, register_tg_user_tools
 
 
 class AssistantRuntime:
@@ -38,6 +39,7 @@ class AssistantRuntime:
         self.workspace_dir = Path(settings.workspace_dir).resolve()
 
         self.todos = TodoManager(self.db_path)
+        self.tg_user = TelegramUserManager(self.db_path)
 
         self.expenses = ExpenseTracker(self.db_path)
 
@@ -71,6 +73,7 @@ class AssistantRuntime:
         register_vision_tools(self.registry, self.gateway)
         register_expense_tools(self.registry, self.expenses)
         register_todo_tools(self.registry, self.todos)
+        register_tg_user_tools(self.registry, self.tg_user)
 
         self.registry.register(
             name="get_current_time",
@@ -108,6 +111,7 @@ class AssistantRuntime:
             "- Личный календарь, внешний календарь .ics и напоминания.\n"
             "- Погода (по умолчанию Санкт-Петербург), маркетплейсы, PDF-анализатор, Vision и учёт расходов.\n"
             "- Личный To-Do список (todo_*): задачи с приоритетами, категориями и дедлайнами.\n"
+            "- Личный Telegram (tg_*): чтение чатов/каналов, поиск по перепискам, отправка после подтверждения, радар объявлений.\n"
         )
         return f"{base}\n\n{standards}" if standards else base
 

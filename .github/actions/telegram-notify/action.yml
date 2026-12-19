@@ -1,0 +1,53 @@
+name: "Telegram Notification"
+description: "Sends formatted Markdown pipeline notifications to Telegram"
+inputs:
+  status:
+    description: "Job or workflow status (success, failure, cancelled)"
+    required: true
+  stage:
+    description: "Pipeline stage name"
+    required: true
+  bot-token:
+    description: "Telegram Bot Token"
+    required: true
+  chat-id:
+    description: "Telegram Chat ID"
+    required: true
+
+runs:
+  using: "composite"
+  steps:
+    - name: Send Notification via Telegram Webhook
+      shell: bash
+      if: always()
+      run: |
+        if [ -z "${{ inputs.bot-token }}" ] || [ -z "${{ inputs.chat-id }}" ]; then
+          echo "Telegram credentials not provided, skipping notification."
+          exit 0
+        fi
+
+        if [ "${{ inputs.status }}" = "success" ]; then
+          ICON="✅"
+          STATUS_TEXT="Успешно"
+        else
+          ICON="❌"
+          STATUS_TEXT="Ошибка"
+        fi
+
+        COMMIT_MSG=$(git log -1 --pretty=%B | head -n 1 | tr -d '"' | tr -d "'")
+        RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+        TEXT="${ICON} *CI/CD Pipeline: ${{ inputs.stage }}*
+        *Статус:* ${STATUS_TEXT}
+        *Репозиторий:* \`${{ github.repository }}\`
+        *Ветка:* \`${{ github.ref_name }}\`
+        *Автор:* @${{ github.actor }}
+        *Коммит:* \`${{ github.sha }}\`
+        *Сообщение:* ${COMMIT_MSG}
+
+        [Посмотреть запуск в GitHub Actions](${RUN_URL})"
+
+        curl -s -X POST "https://api.telegram.org/bot${{ inputs.bot-token }}/sendMessage" \
+          -d "chat_id=${{ inputs.chat-id }}" \
+          -d "parse_mode=Markdown" \
+          -d "text=${TEXT}" || true

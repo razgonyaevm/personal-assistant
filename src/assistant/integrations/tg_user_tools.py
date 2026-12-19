@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime, timezone
-from pathlib import Path
 import sqlite3
 import threading
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
+
 from telethon import TelegramClient, functions
 from telethon.sessions import StringSession
 from telethon.tl.types import Channel, Chat, DialogFilter, DialogFilterChatlist, User
@@ -185,11 +186,11 @@ class TelegramUserManager:
     # --- Инструменты работы с чатами ---
 
     def list_dialogs(
-            self,
-            unread_only: bool = False,
-            chat_type: str = "all",
-            query: str = "",
-            limit: int = 20,
+        self,
+        unread_only: bool = False,
+        chat_type: str = "all",
+        query: str = "",
+        limit: int = 20,
     ) -> list[dict[str, Any]]:
         limit = max(1, min(50, int(limit)))
         q = query.strip().lower()
@@ -255,9 +256,9 @@ class TelegramUserManager:
 
             def peer_raw_id(peer: Any) -> int | None:
                 return (
-                        getattr(peer, "user_id", None)
-                        or getattr(peer, "chat_id", None)
-                        or getattr(peer, "channel_id", None)
+                    getattr(peer, "user_id", None)
+                    or getattr(peer, "chat_id", None)
+                    or getattr(peer, "channel_id", None)
                 )
 
             folders_out: list[dict[str, Any]] = []
@@ -305,8 +306,11 @@ class TelegramUserManager:
                                 matched = True
                             elif getattr(ent, "contact", False) and getattr(f, "contacts", False):
                                 matched = True
-                            elif not getattr(ent, "contact", False) and not ent.bot and getattr(f, "non_contacts",
-                                                                                                False):
+                            elif (
+                                not getattr(ent, "contact", False)
+                                and not ent.bot
+                                and getattr(f, "non_contacts", False)
+                            ):
                                 matched = True
                         elif isinstance(ent, Chat) and getattr(f, "groups", False):
                             matched = True
@@ -334,10 +338,10 @@ class TelegramUserManager:
         return self._run(_impl())
 
     def read_messages(
-            self,
-            chat: str | int,
-            limit: int = 25,
-            unread_only: bool = False,
+        self,
+        chat: str | int,
+        limit: int = 25,
+        unread_only: bool = False,
     ) -> dict[str, Any]:
         limit = max(1, min(50, int(limit)))
 
@@ -362,10 +366,10 @@ class TelegramUserManager:
                     sender_name = "Вы"
                 elif m.sender:
                     sender_name = (
-                            getattr(m.sender, "title", None)
-                            or f"{getattr(m.sender, 'first_name', '')} {getattr(m.sender, 'last_name', '') or ''}".strip()
-                            or getattr(m.sender, "username", None)
-                            or "Пользователь"
+                        getattr(m.sender, "title", None)
+                        or f"{getattr(m.sender, 'first_name', '')} {getattr(m.sender, 'last_name', '') or ''}".strip()
+                        or getattr(m.sender, "username", None)
+                        or "Пользователь"
                     )
 
                 text = (m.message or "").strip()
@@ -398,10 +402,10 @@ class TelegramUserManager:
         return self._run(_impl())
 
     def search_messages(
-            self,
-            query: str,
-            chat: str | int | None = None,
-            limit: int = 15,
+        self,
+        query: str,
+        chat: str | int | None = None,
+        limit: int = 15,
     ) -> list[dict[str, Any]]:
         limit = max(1, min(30, int(limit)))
 
@@ -414,8 +418,8 @@ class TelegramUserManager:
                 chat_name = ""
                 if m.chat:
                     chat_name = (
-                            getattr(m.chat, "title", None)
-                            or f"{getattr(m.chat, 'first_name', '')} {getattr(m.chat, 'last_name', '') or ''}".strip()
+                        getattr(m.chat, "title", None)
+                        or f"{getattr(m.chat, 'first_name', '')} {getattr(m.chat, 'last_name', '') or ''}".strip()
                     )
                 if isinstance(m.chat, User) and m.chat.is_self:
                     continue
@@ -458,11 +462,11 @@ class TelegramUserManager:
         return self._run(_impl())
 
     def send_message(
-            self,
-            chat: str | int,
-            text: str,
-            reply_to_msg_id: int | None = None,
-            confirmed: bool = False,
+        self,
+        chat: str | int,
+        text: str,
+        reply_to_msg_id: int | None = None,
+        confirmed: bool = False,
     ) -> dict[str, Any]:
         clean_text = text.strip()
         if not clean_text:
@@ -472,8 +476,8 @@ class TelegramUserManager:
             assert self._client is not None
             entity = await self._resolve_dialog(chat)
             title = (
-                    getattr(entity, "title", None)
-                    or f"{getattr(entity, 'first_name', '')} {getattr(entity, 'last_name', '') or ''}".strip()
+                getattr(entity, "title", None)
+                or f"{getattr(entity, 'first_name', '')} {getattr(entity, 'last_name', '') or ''}".strip()
             )
             uname = getattr(entity, "username", None)
 
@@ -521,8 +525,8 @@ class TelegramUserManager:
             assert self._client is not None
             entity = await self._resolve_dialog(chat)
             title = (
-                    getattr(entity, "title", None)
-                    or f"{getattr(entity, 'first_name', '')} {getattr(entity, 'last_name', '') or ''}".strip()
+                getattr(entity, "title", None)
+                or f"{getattr(entity, 'first_name', '')} {getattr(entity, 'last_name', '') or ''}".strip()
             )
             latest_id = 0
             async for m in self._client.iter_messages(entity, limit=1):
@@ -595,9 +599,9 @@ class TelegramUserManager:
                             sender = "Участник"
                             if m.sender:
                                 sender = (
-                                        getattr(m.sender, "title", None)
-                                        or getattr(m.sender, "first_name", None)
-                                        or "Участник"
+                                    getattr(m.sender, "title", None)
+                                    or getattr(m.sender, "first_name", None)
+                                    or "Участник"
                                 )
                             matched_texts.append(f"• {sender}: {text[:300]}")
                 except Exception:
@@ -672,8 +676,14 @@ def register_tg_user_tools(registry: ToolRegistry, tg_user: TelegramUserManager)
             "type": "object",
             "properties": {
                 "chat": {"type": "string", "description": "Название чата, @username или числовой chat_id."},
-                "limit": {"type": "integer", "description": "Сколько сообщений прочитать (1–50, по умолчанию 25)."},
-                "unread_only": {"type": "boolean", "description": "Прочитать только непрочитанные (если есть)."},
+                "limit": {
+                    "type": "integer",
+                    "description": "Сколько сообщений прочитать (1–50, по умолчанию 25).",
+                },
+                "unread_only": {
+                    "type": "boolean",
+                    "description": "Прочитать только непрочитанные (если есть).",
+                },
             },
             "required": ["chat"],
         },
@@ -710,7 +720,10 @@ def register_tg_user_tools(registry: ToolRegistry, tg_user: TelegramUserManager)
             "properties": {
                 "chat": {"type": "string", "description": "Название, @username или точный chat_id."},
                 "text": {"type": "string", "description": "Текст сообщения."},
-                "reply_to_msg_id": {"type": "integer", "description": "ID сообщения для ответа (опционально)."},
+                "reply_to_msg_id": {
+                    "type": "integer",
+                    "description": "ID сообщения для ответа (опционально).",
+                },
                 "confirmed": {"type": "boolean", "description": "Подтверждение отправки от пользователя."},
             },
             "required": ["chat", "text"],
@@ -723,9 +736,7 @@ def register_tg_user_tools(registry: ToolRegistry, tg_user: TelegramUserManager)
         description="Отмечает все сообщения в указанном чате Telegram как прочитанные.",
         parameters={
             "type": "object",
-            "properties": {
-                "chat": {"type": "string", "description": "Название, @username или chat_id."}
-            },
+            "properties": {"chat": {"type": "string", "description": "Название, @username или chat_id."}},
             "required": ["chat"],
         },
         handler=tg_user.mark_read,
@@ -738,7 +749,10 @@ def register_tg_user_tools(registry: ToolRegistry, tg_user: TelegramUserManager)
             "type": "object",
             "properties": {
                 "chat": {"type": "string", "description": "Название чата/канала, @username или chat_id."},
-                "keywords": {"type": "string", "description": "Ключевые слова через запятую (пусто = все сообщения)."},
+                "keywords": {
+                    "type": "string",
+                    "description": "Ключевые слова через запятую (пусто = все сообщения).",
+                },
             },
             "required": ["chat"],
         },

@@ -1,27 +1,29 @@
 from __future__ import annotations
 
-import html
-import re
-import io
-
-from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo, MenuButtonWebApp
-
-import base64
-from datetime import datetime
-from pathlib import Path
-from assistant.integrations.vision_tools import IMAGE_EXTENSIONS, guess_mime_type
-
 import asyncio
+import base64
+import html
+import io
+import re
 from contextlib import suppress
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Awaitable, Callable
 
 from aiogram import Bot, Dispatcher, F, Router
 from aiogram.enums import ChatAction
 from aiogram.filters import Command
-from aiogram.types import BotCommand, Message
+from aiogram.types import (
+    BotCommand,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    MenuButtonWebApp,
+    Message,
+    WebAppInfo,
+)
 
 from assistant.config import settings
+from assistant.integrations.vision_tools import IMAGE_EXTENSIONS, guess_mime_type
 from assistant.observability import log_event
 from assistant.runtime import AssistantRuntime
 
@@ -43,9 +45,7 @@ def _markdown_to_telegram_html(text: str) -> str:
         return f"\x00INLINECODE{idx}\x00"
 
     # 1. Сохраняем блоки кода до экранирования
-    text = re.sub(
-        r"```(?:[A-Za-z0-9_+-]*)\n?(.*?)```", _save_code_block, text, flags=re.DOTALL
-    )
+    text = re.sub(r"```(?:[A-Za-z0-9_+-]*)\n?(.*?)```", _save_code_block, text, flags=re.DOTALL)
     text = re.sub(r"`([^`\n]+?)`", _save_inline_code, text)
 
     # 2. Экранируем <, >, & в обычном тексте
@@ -90,9 +90,7 @@ async def _send_chunked(message: Message, text: str, chunk_size: int = 3300) -> 
     for chunk in chunks:
         formatted = _markdown_to_telegram_html(chunk)
         try:
-            await message.answer(
-                formatted, parse_mode="HTML", disable_web_page_preview=True
-            )
+            await message.answer(formatted, parse_mode="HTML", disable_web_page_preview=True)
         except Exception:
             await message.answer(chunk)
 
@@ -131,11 +129,7 @@ async def _notification_loop(bot: Bot, rt: AssistantRuntime) -> None:
             if allowed:
                 notes = rt.queue.pop_notifications_for("telegram")
                 for n in notes:
-                    header = (
-                        "**⏰ Напоминание**"
-                        if n["source"] == "reminder"
-                        else f"**📌 {n['source']}**"
-                    )
+                    header = "**⏰ Напоминание**" if n["source"] == "reminder" else f"**📌 {n['source']}**"
                     full_text = f"{header}\n\n{n['text']}"
 
                     chunks: list[str] = []
@@ -183,9 +177,9 @@ def _unique_path(directory: Path, file_name: str) -> Path:
 
 
 def build_dispatcher(
-        rt: AssistantRuntime,
-        run_chat: Callable[..., Awaitable[str]],
-        compact_fn: Callable[[str], Awaitable[dict[str, Any]]],
+    rt: AssistantRuntime,
+    run_chat: Callable[..., Awaitable[str]],
+    compact_fn: Callable[[str], Awaitable[dict[str, Any]]],
 ) -> Dispatcher:
     router = Router()
     chat_sessions: dict[int, str] = {}
@@ -214,9 +208,9 @@ def build_dispatcher(
         )
 
     async def _process_image_message(
-            message: Message,
-            file_id: str,
-            file_name: str,
+        message: Message,
+        file_id: str,
+        file_name: str,
     ) -> None:
         uploads_dir = rt.workspace_dir / "uploads"
         uploads_dir.mkdir(parents=True, exist_ok=True)
@@ -235,7 +229,7 @@ def build_dispatcher(
             if caption:
                 prompt = (
                     f"[Пользователь прислал изображение, сохранено в uploads/{saved_name}]\n"
-                    f"Запрос пользователя: \"{caption}\"\n"
+                    f'Запрос пользователя: "{caption}"\n'
                     f"Инструкция: Внимательно изучи изображение (распознай текст, формулы, код или схему) "
                     f"и выполни именно то, что попросил пользователь."
                 )
@@ -306,7 +300,7 @@ def build_dispatcher(
                 # Чёткий запрос пользователя: отвечаем СТРОГО на него
                 prompt = (
                     f"Файл '{saved_name}' сохранён в workspace по пути '{rel_path}'.\n"
-                    f"Запрос пользователя: \"{caption}\"\n"
+                    f'Запрос пользователя: "{caption}"\n'
                     f"Инструкция: Ответь строго и точно на поставленный вопрос по этому файлу, "
                     f"не делай лишних выжимок и пересказов, если об этом прямо не просили."
                 )
@@ -343,9 +337,7 @@ def build_dispatcher(
             )
             return
         kb = InlineKeyboardMarkup(
-            inline_keyboard=[
-                [InlineKeyboardButton(text="🚀 Открыть Дашборд", web_app=WebAppInfo(url=url))]
-            ]
+            inline_keyboard=[[InlineKeyboardButton(text="🚀 Открыть Дашборд", web_app=WebAppInfo(url=url))]]
         )
         await message.answer("Открыть панель управления и аналитики:", reply_markup=kb)
 
@@ -429,8 +421,7 @@ def build_dispatcher(
             await message.answer("Очередь задач пуста.")
             return
         lines = [
-            f"#{t['id']} [{t['status']}] ({t['channel']}/{t['kind']}): {t['prompt'][:55]}"
-            for t in tasks
+            f"#{t['id']} [{t['status']}] ({t['channel']}/{t['kind']}): {t['prompt'][:55]}" for t in tasks
         ]
         await _send_chunked(message, "Общая очередь задач:\n\n" + "\n".join(lines))
 
@@ -461,9 +452,7 @@ def build_dispatcher(
             return
         sid = get_session(message.chat.id)
         summary, msgs = rt.memory.load_session(sid)
-        visible = [
-            m for m in msgs if m.get("role") in ("user", "assistant") and m.get("content")
-        ][-8:]
+        visible = [m for m in msgs if m.get("role") in ("user", "assistant") and m.get("content")][-8:]
         lines = []
         if summary:
             lines.append(f"[Сжатый контекст]\n{summary}\n")
@@ -486,7 +475,9 @@ def build_dispatcher(
             f"Средняя задержка: {s['avg_latency_ms']} мс",
         ]
         for m in s.get("by_model", []):
-            lines.append(f"- {m['model']}: {m['requests']} запр., {m['tokens']} ток., ${round(m['cost_usd'], 6)}")
+            lines.append(
+                f"- {m['model']}: {m['requests']} запр., {m['tokens']} ток., ${round(m['cost_usd'], 6)}"
+            )
         await message.answer("\n".join(lines))
 
     @router.message(Command("compact"))
@@ -497,7 +488,9 @@ def build_dispatcher(
             return
         sid = get_session(message.chat.id)
         res = await compact_fn(sid)
-        await message.answer(f"Compaction: {res.get('status')} ({res.get('reason') or res.get('messages_after', '')})")
+        await message.answer(
+            f"Compaction: {res.get('status')} ({res.get('reason') or res.get('messages_after', '')})"
+        )
 
     @router.message(F.text)
     async def handle_text(message: Message) -> None:
@@ -528,9 +521,9 @@ def build_dispatcher(
 
 
 async def start_telegram_services(
-        rt: AssistantRuntime,
-        run_chat: Callable[[str, str, str], Awaitable[str]],
-        compact_fn: Callable[[str], Awaitable[dict[str, Any]]],
+    rt: AssistantRuntime,
+    run_chat: Callable[[str, str, str], Awaitable[str]],
+    compact_fn: Callable[[str], Awaitable[dict[str, Any]]],
 ) -> tuple[Bot, Dispatcher, list[asyncio.Task[Any]]] | None:
     token = settings.telegram_bot_token.strip()
     if not token:
@@ -571,9 +564,7 @@ async def start_telegram_services(
                     menu_button=menu_btn,
                 )
 
-    polling_task = asyncio.create_task(
-        dp.start_polling(bot, handle_signals=False)
-    )
+    polling_task = asyncio.create_task(dp.start_polling(bot, handle_signals=False))
     notify_task = asyncio.create_task(_notification_loop(bot, rt))
     log_event("telegram.started")
     return bot, dp, [polling_task, notify_task]

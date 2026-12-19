@@ -1,24 +1,20 @@
 from __future__ import annotations
 
-from contextlib import suppress
-from assistant.telegram_bot import start_telegram_services
-
+import asyncio
+from contextlib import asynccontextmanager, suppress
 from pathlib import Path
-from fastapi.responses import HTMLResponse
+from typing import Any
 
-from assistant.web_auth import require_dashboard_auth
+import uvicorn
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.responses import HTMLResponse
+from pydantic import BaseModel
 
 from assistant.integrations.weather_tools import get_weather_forecast
-
-import asyncio
-from contextlib import asynccontextmanager
-from typing import Any
-from fastapi import FastAPI, HTTPException, Depends
-from pydantic import BaseModel
-import uvicorn
-
 from assistant.observability import log_event
 from assistant.runtime import AssistantRuntime
+from assistant.telegram_bot import start_telegram_services
+from assistant.web_auth import require_dashboard_auth
 
 
 class ChatRequest(BaseModel):
@@ -40,10 +36,10 @@ _runtime_lock = asyncio.Lock()
 
 
 async def enqueue_chat_and_wait(
-        session_id: str,
-        message: str,
-        channel: str,
-        images: list[dict[str, str]] | None = None,
+    session_id: str,
+    message: str,
+    channel: str,
+    images: list[dict[str, str]] | None = None,
 ) -> str:
     rt = _rt()
     loop = asyncio.get_running_loop()
@@ -199,10 +195,7 @@ def api_expenses(month: str = "", exclude_transfers: bool = False) -> dict[str, 
     rt = _rt()
     rows = rt.expenses.list_expenses(month=month or None, limit=200)
     if exclude_transfers:
-        rows = [
-            r for r in rows
-            if not any(w in r["category"].lower() for w in ("перевод", "внесение"))
-        ]
+        rows = [r for r in rows if not any(w in r["category"].lower() for w in ("перевод", "внесение"))]
 
     total = round(sum(float(r["amount"]) for r in rows), 2)
     cats: dict[str, dict[str, Any]] = {}
@@ -386,5 +379,5 @@ def api_update_todo(todo_id: int, req: TodoUpdateRequest) -> dict[str, Any]:
 if __name__ == "__main__":
     import os
 
-    host = os.getenv("HOST", "0.0.0.0")
+    host = os.getenv("HOST", "0.0.0.0")  # nosec B104
     uvicorn.run("assistant.daemon:app", host=host, port=8080, reload=False)

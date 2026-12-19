@@ -40,8 +40,8 @@ def guess_mime_type(path: str | Path) -> str:
 
 def register_vision_tools(registry: ToolRegistry, gateway: LLMGatewayClient) -> None:
     def analyze_image(
-            path: str,
-            question: str = "Распознай весь текст на изображении и подробно ответь, что на нём.",
+        path: str,
+        question: str = "Распознай весь текст на изображении и подробно ответь, что на нём.",
     ) -> dict[str, Any]:
         target = _resolve_image(path)
         mime = guess_mime_type(target)
@@ -76,8 +76,10 @@ def register_vision_tools(registry: ToolRegistry, gateway: LLMGatewayClient) -> 
             "type": "object",
             "properties": {
                 "path": {"type": "string", "description": "Относительный путь к картинке в workspace."},
-                "question": {"type": "string",
-                             "description": "Что нужно распознать, решить или проверить на картинке."},
+                "question": {
+                    "type": "string",
+                    "description": "Что нужно распознать, решить или проверить на картинке.",
+                },
             },
             "required": ["path"],
         },

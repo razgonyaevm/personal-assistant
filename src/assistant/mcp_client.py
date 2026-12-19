@@ -1,15 +1,16 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
 import json
 import os
-from pathlib import Path
 import queue
 import re
 import subprocess
 import sys
 import threading
+from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
+
 import httpx
 
 from assistant.tools import ToolRegistry
@@ -68,12 +69,12 @@ class MCPToolSpec:
 
 class StdioMCPClient:
     def __init__(
-            self,
-            name: str,
-            command: str,
-            args: list[str] | None = None,
-            env: dict[str, str] | None = None,
-            timeout: float = 20.0,
+        self,
+        name: str,
+        command: str,
+        args: list[str] | None = None,
+        env: dict[str, str] | None = None,
+        timeout: float = 20.0,
     ) -> None:
         self.name = name
         self.timeout = timeout
@@ -198,19 +199,17 @@ class HttpMCPClient:
     """Клиент для удалённых MCP-серверов (Streamable HTTP / JSON + SSE)."""
 
     def __init__(
-            self,
-            name: str,
-            url: str,
-            headers: dict[str, str] | None = None,
-            timeout: float = 20.0,
+        self,
+        name: str,
+        url: str,
+        headers: dict[str, str] | None = None,
+        timeout: float = 20.0,
     ) -> None:
         self.name = name
         self.url = url
         self._req_id = 0
         self._session_id: str | None = None
-        expanded_headers = {
-            k: _expand_env(v) for k, v in (headers or {}).items()
-        }
+        expanded_headers = {k: _expand_env(v) for k, v in (headers or {}).items()}
         self._client = httpx.Client(headers=expanded_headers, timeout=timeout)
 
     def _parse_response(self, resp: httpx.Response) -> dict[str, Any]:

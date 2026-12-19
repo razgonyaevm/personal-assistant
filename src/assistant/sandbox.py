@@ -21,10 +21,10 @@ class DockerSandbox:
         self.container_name = container_name
 
     def _exec(
-            self,
-            cmd: list[str],
-            stdin_text: str | None = None,
-            timeout: int = 30,
+        self,
+        cmd: list[str],
+        stdin_text: str | None = None,
+        timeout: int = 30,
     ) -> dict[str, Any]:
         docker_cmd = ["docker", "exec", "-i", self.container_name, *cmd]
         try:
@@ -50,10 +50,10 @@ class DockerSandbox:
             }
 
     def run_shell(
-            self,
-            command: str,
-            shell: str = "bash",
-            timeout: int = 30,
+        self,
+        command: str,
+        shell: str = "bash",
+        timeout: int = 30,
     ) -> dict[str, Any]:
         shell_norm = shell.lower().strip()
         if shell_norm in ("bash", "linux", "sh"):
@@ -63,9 +63,7 @@ class DockerSandbox:
             cmd = ["pwsh", "-NoProfile", "-NonInteractive", "-Command", command]
             used_shell = "pwsh"
         else:
-            return {
-                "error": f"Неподдерживаемая оболочка '{shell}'. Используйте 'bash' или 'pwsh'."
-            }
+            return {"error": f"Неподдерживаемая оболочка '{shell}'. Используйте 'bash' или 'pwsh'."}
 
         res = self._exec(cmd, timeout=timeout)
         res["shell"] = used_shell

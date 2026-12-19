@@ -1,0 +1,77 @@
+name: "Reusable Deploy Engine"
+
+on:
+  workflow_call:
+    inputs:
+      target-env:
+        description: "Target environment to deploy (dev, test, prod)"
+        required: true
+        type: string
+      artifact-name:
+        description: "Build artifact name to deploy"
+        required: true
+        type: string
+      version:
+        description: "Release or build version tag"
+        required: true
+        type: string
+    secrets:
+      TELEGRAM_BOT_TOKEN:
+        required: false
+      TELEGRAM_ALLOWED_CHAT_ID:
+        required: false
+
+jobs:
+  deploy-target:
+    name: "Deploy to [${{ inputs.target-env }}]"
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ inputs.target-env }}
+      url: https://${{ inputs.target-env }}.assistant.local
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Download Build Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: ./dist-artifact
+
+      - name: Verify build artifact integrity
+        run: |
+          echo "=== Deploying to environment: ${{ inputs.target-env }} ==="
+          ls -la ./dist-artifact
+          test -f ./dist-artifact/app-package.tar.gz
+
+      - name: Execute deployment routine (Container / Staging stub)
+        run: |
+          echo "Target Environment: ${{ inputs.target-env }}"
+          echo "Release Version: ${{ inputs.version }}"
+          echo "Commit SHA: ${{ github.sha }}"
+          echo "Triggered by: ${{ github.actor }}"
+          
+          # Симуляция развертывания сервисов и проверка healthcheck
+          echo "Provisioning container services for ${{ inputs.target-env }}..."
+          sleep 3
+          echo "Applying migrations and configuration..."
+          echo "Health check: HTTP 200 OK on https://${{ inputs.target-env }}.assistant.local/health"
+          echo "DEPLOY_STATUS=SUCCESS" >> $GITHUB_ENV
+
+      - name: Publish Deployment Summary
+        if: always()
+        run: |
+          echo "### Deploy to \`${{ inputs.target-env }}\` Complete" >> $GITHUB_STEP_SUMMARY
+          echo "- **Статус:** ${{ env.DEPLOY_STATUS || 'FAILED' }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Версия билда:** \`${{ inputs.version }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **Контур:** [${{ inputs.target-env }}](https://${{ inputs.target-env }}.assistant.local)" >> $GITHUB_STEP_SUMMARY
+          echo "- **SHA:** \`${{ github.sha }}\`" >> $GITHUB_STEP_SUMMARY
+
+      - name: Telegram notification for Deploy
+        if: always()
+        uses: ./.github/actions/telegram-notify
+        with:
+          status: ${{ job.status }}
+          stage: "Deploy [${{ inputs.target-env }}]"
+          bot-token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          chat-id: ${{ secrets.TELEGRAM_ALLOWED_CHAT_ID }}

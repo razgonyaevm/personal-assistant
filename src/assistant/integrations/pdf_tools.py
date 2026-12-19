@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import os
-from pathlib import Path
 import re
+from pathlib import Path
 from typing import Any
+
 from pypdf import PdfReader
 
 from assistant.tools import ToolRegistry
@@ -29,6 +30,7 @@ def pdf_info(path: str) -> dict[str, Any]:
 
     outlines: list[str] = []
     try:
+
         def walk_outline(outline_items: list[Any], depth: int = 0) -> None:
             if depth > 2:
                 return
@@ -53,10 +55,10 @@ def pdf_info(path: str) -> dict[str, Any]:
 
 
 def read_pdf(
-        path: str,
-        start_page: int = 1,
-        end_page: int | None = None,
-        max_chars: int = 8000,
+    path: str,
+    start_page: int = 1,
+    end_page: int | None = None,
+    max_chars: int = 8000,
 ) -> str:
     target = _resolve_pdf(path)
     reader = PdfReader(str(target))
@@ -88,9 +90,9 @@ def read_pdf(
 
 
 def search_pdf(
-        path: str,
-        query: str,
-        max_matches: int = 5,
+    path: str,
+    query: str,
+    max_matches: int = 5,
 ) -> list[dict[str, Any]]:
     target = _resolve_pdf(path)
     reader = PdfReader(str(target))
@@ -105,10 +107,12 @@ def search_pdf(
             start_pos = max(0, pos - 120)
             end_pos = min(len(text), pos + len(q_lower) + 160)
             excerpt = text[start_pos:end_pos].replace("\n", " ").strip()
-            results.append({
-                "page": idx,
-                "excerpt": f"...{excerpt}...",
-            })
+            results.append(
+                {
+                    "page": idx,
+                    "excerpt": f"...{excerpt}...",
+                }
+            )
             if len(results) >= max_matches:
                 break
 
@@ -153,7 +157,10 @@ def register_pdf_tools(registry: ToolRegistry) -> None:
             "properties": {
                 "path": {"type": "string", "description": "Имя файла в workspace или путь к PDF."},
                 "query": {"type": "string", "description": "Поисковая фраза или термин."},
-                "max_matches": {"type": "integer", "description": "Сколько совпадений вернуть (по умолчанию 5)."},
+                "max_matches": {
+                    "type": "integer",
+                    "description": "Сколько совпадений вернуть (по умолчанию 5).",
+                },
             },
             "required": ["path", "query"],
         },

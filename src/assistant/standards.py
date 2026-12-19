@@ -82,9 +82,7 @@ def build_standards_prompt(workspace_root: Path, skills: dict[str, SkillMeta]) -
         parts.append("## Правила проекта (AGENTS.md)\n" + agents_text)
 
     if skills:
-        catalog = "\n".join(
-            f"- **{s.name}**: {s.description}" for s in skills.values()
-        )
+        catalog = "\n".join(f"- **{s.name}**: {s.description}" for s in skills.values())
         parts.append(
             "## Доступные навыки (SKILL.md)\n"
             "Если задача подходит под один из навыков ниже, сначала вызови инструмент `load_skill`, "
@@ -107,9 +105,7 @@ def register_skill_tool(registry: ToolRegistry, skills: dict[str, SkillMeta]) ->
         description="Загружает полную инструкцию навыка из SKILL.md по его имени.",
         parameters={
             "type": "object",
-            "properties": {
-                "name": {"type": "string", "description": "Имя навыка из списка доступных."}
-            },
+            "properties": {"name": {"type": "string", "description": "Имя навыка из списка доступных."}},
             "required": ["name"],
         },
         handler=load_skill,

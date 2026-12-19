@@ -16,9 +16,7 @@ class WorkspaceFS:
     def resolve_safe(self, relative_path: str = ".") -> Path:
         candidate = (self.root / relative_path).resolve()
         if candidate != self.root and self.root not in candidate.parents:
-            raise PermissionError(
-                f"Доступ запрещён: путь '{relative_path}' выходит за пределы workspace."
-            )
+            raise PermissionError(f"Доступ запрещён: путь '{relative_path}' выходит за пределы workspace.")
         return candidate
 
     def list_directory(self, path: str = ".", max_depth: int = 3) -> str:
@@ -53,10 +51,10 @@ class WorkspaceFS:
         return "\n".join(lines)
 
     def read_file(
-            self,
-            path: str,
-            start_line: int = 1,
-            end_line: int | None = None,
+        self,
+        path: str,
+        start_line: int = 1,
+        end_line: int | None = None,
     ) -> str:
         target = self.resolve_safe(path)
         if not target.is_file():
@@ -70,10 +68,7 @@ class WorkspaceFS:
         if start > total and total > 0:
             return f"Файл '{path}' содержит всего {total} строк."
 
-        numbered = [
-            f"{i:>4} | {raw_lines[i - 1]}"
-            for i in range(start, end + 1)
-        ]
+        numbered = [f"{i:>4} | {raw_lines[i - 1]}" for i in range(start, end + 1)]
         header = f"Файл: {path} (строки {start}-{end} из {total})"
         return header + "\n" + "\n".join(numbered)
 

@@ -10,8 +10,17 @@ from assistant.context import ContextManager
 from assistant.fs_tools import WorkspaceFS, register_fs_tools
 from assistant.gateway import LLMGatewayClient
 from assistant.integrations.calendar_tools import CalendarManager, register_calendar_tools
+from assistant.integrations.email_tools import register_email_tools
+from assistant.integrations.expense_tools import ExpenseTracker, register_expense_tools
 from assistant.integrations.github_tools import register_github_tools
+from assistant.integrations.gitlab_tools import register_gitlab_tools
+from assistant.integrations.marketplace_tools import register_marketplace_tools
+from assistant.integrations.pdf_tools import register_pdf_tools
 from assistant.integrations.reminders import ReminderManager, register_reminder_tools
+from assistant.integrations.tg_user_tools import TelegramUserManager, register_tg_user_tools
+from assistant.integrations.todo_tools import TodoManager, register_todo_tools
+from assistant.integrations.vision_tools import register_vision_tools
+from assistant.integrations.weather_tools import register_weather_tools
 from assistant.integrations.web_search import register_web_tools
 from assistant.mcp_client import MCPManager
 from assistant.memory import MemoryStore, register_memory_tools
@@ -20,15 +29,6 @@ from assistant.sandbox import DockerSandbox, register_sandbox_tools
 from assistant.standards import build_standards_prompt, discover_skills, register_skill_tool
 from assistant.task_queue import TaskQueue, register_queue_tools
 from assistant.tools import ToolRegistry
-from assistant.integrations.marketplace_tools import register_marketplace_tools
-from assistant.integrations.weather_tools import register_weather_tools
-from assistant.integrations.pdf_tools import register_pdf_tools
-from assistant.integrations.gitlab_tools import register_gitlab_tools
-from assistant.integrations.email_tools import register_email_tools
-from assistant.integrations.vision_tools import register_vision_tools
-from assistant.integrations.expense_tools import register_expense_tools, ExpenseTracker
-from assistant.integrations.todo_tools import TodoManager, register_todo_tools
-from assistant.integrations.tg_user_tools import TelegramUserManager, register_tg_user_tools
 
 
 class AssistantRuntime:
@@ -116,11 +116,11 @@ class AssistantRuntime:
         return f"{base}\n\n{standards}" if standards else base
 
     def run_turn(
-            self,
-            session_id: str,
-            user_input: str,
-            channel: str,
-            images: list[dict[str, str]] | None = None,
+        self,
+        session_id: str,
+        user_input: str,
+        channel: str,
+        images: list[dict[str, str]] | None = None,
     ) -> str:
         self.gateway.channel = channel
         self.gateway.session_id = session_id

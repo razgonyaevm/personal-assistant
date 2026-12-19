@@ -1,8 +1,8 @@
 from __future__ import annotations
 
+import sqlite3
 from datetime import datetime, timedelta
 from pathlib import Path
-import sqlite3
 from typing import Any
 
 from assistant.tools import ToolRegistry
@@ -50,13 +50,13 @@ class ReminderManager:
             )
 
     def create_reminder(
-            self,
-            text: str,
-            schedule_type: str = "once",
-            run_at: str | None = None,
-            delay_minutes: int | None = None,
-            interval_minutes: int | None = None,
-            daily_time: str | None = None,
+        self,
+        text: str,
+        schedule_type: str = "once",
+        run_at: str | None = None,
+        delay_minutes: int | None = None,
+        interval_minutes: int | None = None,
+        daily_time: str | None = None,
     ) -> dict[str, Any]:
         now = _local_now()
 
@@ -196,9 +196,7 @@ def register_reminder_tools(registry: ToolRegistry, rem: ReminderManager) -> Non
         description="Показывает активные запланированные напоминания.",
         parameters={
             "type": "object",
-            "properties": {
-                "include_inactive": {"type": "boolean"}
-            },
+            "properties": {"include_inactive": {"type": "boolean"}},
             "required": [],
         },
         handler=rem.list_reminders,

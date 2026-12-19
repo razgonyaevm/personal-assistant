@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import time
 from typing import Any
+
 import httpx
 
 from assistant.config import settings
@@ -15,13 +16,13 @@ class GatewayError(RuntimeError):
 
 class LLMGatewayClient:
     def __init__(
-            self,
-            base_url: str | None = None,
-            api_key: str | None = None,
-            timeout: float = 120.0,
-            spend_tracker: SpendTracker | None = None,
-            channel: str = "cli",
-            session_id: str = "default",
+        self,
+        base_url: str | None = None,
+        api_key: str | None = None,
+        timeout: float = 120.0,
+        spend_tracker: SpendTracker | None = None,
+        channel: str = "cli",
+        session_id: str = "default",
     ) -> None:
         self.base_url = (base_url or settings.litellm_base_url).rstrip("/")
         self.api_key = api_key or settings.litellm_api_key
@@ -47,11 +48,11 @@ class LLMGatewayClient:
             return 0.0
 
     def chat_completion(
-            self,
-            messages: list[dict[str, Any]],
-            model: str | None = None,
-            tools: list[dict[str, Any]] | None = None,
-            temperature: float = 0.2,
+        self,
+        messages: list[dict[str, Any]],
+        model: str | None = None,
+        tools: list[dict[str, Any]] | None = None,
+        temperature: float = 0.2,
     ) -> dict[str, Any]:
         used_model = model or settings.default_model
         payload: dict[str, Any] = {
@@ -68,7 +69,9 @@ class LLMGatewayClient:
         with tracer.start_as_current_span("llm.chat_completion") as span:
             span.set_attribute("openinference.span.kind", "LLM")
             span.set_attribute("llm.model_name", used_model)
-            span.set_attribute("input.value", json.dumps(messages[-2:], ensure_ascii=False, default=str)[:2000])
+            span.set_attribute(
+                "input.value", json.dumps(messages[-2:], ensure_ascii=False, default=str)[:2000]
+            )
 
             response = self._client.post("/v1/chat/completions", json=payload)
             latency_ms = int((time.perf_counter() - t0) * 1000)
@@ -83,9 +86,7 @@ class LLMGatewayClient:
                     latency_ms=latency_ms,
                     detail=response.text[:500],
                 )
-                raise GatewayError(
-                    f"LiteLLM вернул {response.status_code}: {response.text}"
-                )
+                raise GatewayError(f"LiteLLM вернул {response.status_code}: {response.text}")
 
             data = response.json()
             usage = data.get("usage") or {}
@@ -133,9 +134,9 @@ class LLMGatewayClient:
             return data
 
     def create_embedding(
-            self,
-            text: str,
-            model: str | None = None,
+        self,
+        text: str,
+        model: str | None = None,
     ) -> list[float]:
         used_model = model or settings.embed_model
         payload = {"model": used_model, "input": text}
@@ -158,9 +159,7 @@ class LLMGatewayClient:
                     status_code=response.status_code,
                     detail=response.text[:500],
                 )
-                raise GatewayError(
-                    f"LiteLLM embeddings вернул {response.status_code}: {response.text}"
-                )
+                raise GatewayError(f"LiteLLM embeddings вернул {response.status_code}: {response.text}")
 
             data = response.json()
             usage = data.get("usage") or {}
@@ -191,10 +190,10 @@ class LLMGatewayClient:
             return data["data"][0]["embedding"]
 
     def transcribe_audio(
-            self,
-            file_bytes: bytes,
-            filename: str = "voice.ogg",
-            model: str | None = None,
+        self,
+        file_bytes: bytes,
+        filename: str = "voice.ogg",
+        model: str | None = None,
     ) -> str:
         used_model = model or "assistant-transcribe"
         mime = "audio/ogg" if filename.endswith((".ogg", ".oga")) else "audio/mpeg"

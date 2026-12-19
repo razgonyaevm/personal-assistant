@@ -1,11 +1,11 @@
 from __future__ import annotations
 
 import atexit
-from datetime import datetime, timezone
 import json
-from pathlib import Path
 import sqlite3
 import threading
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 from opentelemetry import trace
@@ -111,17 +111,17 @@ class SpendTracker:
             )
 
     def record(
-            self,
-            *,
-            model: str,
-            operation: str,
-            prompt_tokens: int,
-            completion_tokens: int,
-            total_tokens: int,
-            cost_usd: float,
-            latency_ms: int,
-            channel: str = "cli",
-            session_id: str = "default",
+        self,
+        *,
+        model: str,
+        operation: str,
+        prompt_tokens: int,
+        completion_tokens: int,
+        total_tokens: int,
+        cost_usd: float,
+        latency_ms: int,
+        channel: str = "cli",
+        session_id: str = "default",
     ) -> None:
         with self._connect() as conn:
             conn.execute(

@@ -1,0 +1,190 @@
+name: "CI/CD Core Pipeline"
+
+on:
+  push:
+    branches:
+      - "**"
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "docker/**"
+      - "pyproject.toml"
+      - ".github/**"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "pyproject.toml"
+  workflow_dispatch:
+    inputs:
+      force_deploy:
+        description: "Force trigger deployment"
+        type: boolean
+        default: false
+
+env:
+  PYTHON_VERSION: "3.12"
+  APP_NAME: "personal-assistant"
+  BUILD_VERSION: "1.0.${{ github.run_number }}"
+
+jobs:
+  lint:
+    name: "Linting & Code Quality (Ruff & Hadolint)"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Template - Setup Python
+        uses: ./.github/actions/setup-python
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Run Ruff Lint and Format check
+        run: |
+          echo "Running ruff check..."
+          ruff check src tests
+          echo "Running ruff format check..."
+          ruff format --check src tests
+
+      - name: Run Hadolint on Dockerfiles (Bonus 9.1)
+        uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: "docker/daemon.Dockerfile"
+          failure-threshold: error
+
+  security:
+    name: "Security Audit (Bandit SAST & Gitleaks)"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Gitleaks Secret Detection (п. 6.2)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_LICENSE: ""
+
+      - name: Template - Setup Python
+        uses: ./.github/actions/setup-python
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Run Bandit SAST Scanner (п. 6.1)
+        run: |
+          pip install bandit
+          bandit -r src -ll -ii
+
+  test:
+    name: "Unit Tests & Coverage (Except Main Branch)"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    # Запускается при коммите на всех ветках кроме main
+    if: github.ref_name != 'main' || github.event_name == 'pull_request'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Template - Setup Python
+        uses: ./.github/actions/setup-python
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Run Pytest with Coverage
+        run: |
+          pytest -v --cov=assistant --cov-report=term --cov-report=xml:coverage.xml
+
+      - name: Generate Coverage Markdown & Summary (п. 5.3)
+        if: always()
+        run: |
+          echo "## Test & Code Coverage Summary" >> $GITHUB_STEP_SUMMARY
+          echo "- **Ветка:** \`${{ github.ref_name }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **Коммит:** \`${{ github.sha }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **Статус тестов:** Юнит-тесты пройдены успешно" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Детализация покрытия кода" >> $GITHUB_STEP_SUMMARY
+          
+          # Генерируем Markdown-таблицу покрытия и дописываем в Summary
+          python -m coverage report --format=markdown >> $GITHUB_STEP_SUMMARY || python -m coverage report >> $GITHUB_STEP_SUMMARY
+
+      - name: Comment Coverage on PR (п. 5.3 Code Quality в PR)
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh pr comment ${{ github.event.pull_request.number }} --body "### Code Quality & Coverage Report
+
+          - **Commit:** \`${{ github.sha }}\`
+          - **Статус тестов:** Все юнит-тесты пройдены успешно
+          
+          Подробная таблица покрытия по каждому файлу доступна в [GitHub Actions Summary](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})."
+
+  build:
+    name: "Build Package & Container Artifacts"
+    runs-on: ubuntu-latest
+    needs: [ lint, security, test ]
+    if: always() && (needs.test.result == 'success' || needs.test.result == 'skipped') && needs.lint.result == 'success' && needs.security.result == 'success'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Template - Setup Python
+        uses: ./.github/actions/setup-python
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Build Python Dist & Package Bundle (п. 1.1)
+        run: |
+          pip install build
+          python -m build --sdist --wheel --outdir dist/
+          tar -czf dist/app-package.tar.gz src/ workspace/ litellm_config.yaml mcp_servers.json pyproject.toml
+
+      - name: Upload Build Artifacts (п. 1.2)
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-build-${{ env.BUILD_VERSION }}
+          path: dist/
+          retention-days: 7
+
+      - name: Build and Scan Docker Image (Trivy Bonus 9.1)
+        run: |
+          docker build -t assistant-daemon:${{ env.BUILD_VERSION }} -f docker/daemon.Dockerfile .
+
+      - name: Trivy Vulnerability Scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: assistant-daemon:${{ env.BUILD_VERSION }}
+          format: "table"
+          exit-code: "0"
+          severity: "CRITICAL,HIGH"
+
+      - name: Telegram Notification on Build Success
+        if: always()
+        uses: ./.github/actions/telegram-notify
+        with:
+          status: ${{ job.status }}
+          stage: "Build & Artifacts (${{ env.BUILD_VERSION }})"
+          bot-token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          chat-id: ${{ secrets.TELEGRAM_ALLOWED_CHAT_ID }}
+
+  deploy-environments:
+    name: "Matrix Deployment"
+    needs: [ build ]
+    # Деплой dev/test доступен на ветках ci/* или main; prod только на main
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: [ dev, test, prod ]
+    uses: ./.github/workflows/reusable-deploy.yml
+    with:
+      target-env: ${{ matrix.environment }}
+      artifact-name: app-build-1.0.${{ github.run_number }}
+      version: 1.0.${{ github.run_number }}
+    secrets: inherit

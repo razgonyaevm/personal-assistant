@@ -36,7 +36,12 @@ def main() -> None:
     try:
         print("=== Сессия 1: запоминаем факты ===")
         a1 = make_agent(gateway, memory, "session-1")
-        print("Ответ 1:", a1.run_turn("Запомни, пожалуйста: мой основной язык разработки — Python, я работаю на MacBook (macOS), а код пишу в PyCharm."))
+        print(
+            "Ответ 1:",
+            a1.run_turn(
+                "Запомни, пожалуйста: мой основной язык разработки — Python, я работаю на MacBook (macOS), а код пишу в PyCharm."
+            ),
+        )
 
         print("\n=== Сессия 2 (новая пустая сессия): проверяем долговременный векторный поиск ===")
         a2 = make_agent(gateway, memory, "session-2")

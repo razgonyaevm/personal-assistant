@@ -4,16 +4,13 @@ import json
 import sys
 from typing import Any
 
-
 TOOLS = [
     {
         "name": "text_metrics",
         "description": "Считает количество символов, слов и строк в переданном тексте.",
         "inputSchema": {
             "type": "object",
-            "properties": {
-                "text": {"type": "string", "description": "Текст для анализа."}
-            },
+            "properties": {"text": {"type": "string", "description": "Текст для анализа."}},
             "required": ["text"],
         },
     },

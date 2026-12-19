@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-from html.parser import HTMLParser
 import re
+from html.parser import HTMLParser
 from typing import Any
-from ddgs import DDGS
+
 import httpx
+from ddgs import DDGS
 
 from assistant.tools import ToolRegistry
 
@@ -37,9 +38,9 @@ class _TextExtractor(HTMLParser):
 
 
 def web_search(
-        query: str,
-        kind: str = "text",
-        max_results: int = 5,
+    query: str,
+    kind: str = "text",
+    max_results: int = 5,
 ) -> list[dict[str, Any]]:
     max_results = max(1, min(10, int(max_results)))
     backends = ("duckduckgo", "bing", "google", "brave", "auto")
@@ -96,9 +97,7 @@ def web_search(
 
 
 def fetch_webpage(url: str, max_chars: int = 6000) -> dict[str, Any]:
-    headers = {
-        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"
-    }
+    headers = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"}
     with httpx.Client(headers=headers, follow_redirects=True, timeout=15.0) as client:
         resp = client.get(url)
         resp.raise_for_status()

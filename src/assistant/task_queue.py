@@ -1,8 +1,8 @@
 from __future__ import annotations
 
+import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
-import sqlite3
 from typing import Any
 
 from assistant.tools import ToolRegistry
@@ -57,11 +57,11 @@ class TaskQueue:
             )
 
     def enqueue(
-            self,
-            prompt: str,
-            session_id: str = "main",
-            channel: str = "cli",
-            kind: str = "background",
+        self,
+        prompt: str,
+        session_id: str = "main",
+        channel: str = "cli",
+        kind: str = "background",
     ) -> int:
         with self._connect() as conn:
             cur = conn.execute(
@@ -117,9 +117,7 @@ class TaskQueue:
 
     def list_recent(self, limit: int = 15) -> list[dict[str, Any]]:
         with self._connect() as conn:
-            rows = conn.execute(
-                "SELECT * FROM tasks ORDER BY id DESC LIMIT ?", (limit,)
-            ).fetchall()
+            rows = conn.execute("SELECT * FROM tasks ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
             return [dict(r) for r in rows]
 
     def push_notification(self, source: str, text: str) -> int:
@@ -131,23 +129,30 @@ class TaskQueue:
             return int(cur.lastrowid)
 
     def pop_notifications_for(self, channel: str) -> list[dict[str, Any]]:
-        col = "delivered_tg" if channel == "telegram" else "delivered_cli"
         with self._connect() as conn:
             conn.execute("BEGIN IMMEDIATE;")
-            rows = conn.execute(
-                f"SELECT * FROM notifications WHERE {col} = 0 ORDER BY id ASC"
-            ).fetchall()
-            if rows:
-                ids = [(r["id"],) for r in rows]
-                conn.executemany(f"UPDATE notifications SET {col} = 1 WHERE id = ?", ids)
+            if channel == "telegram":
+                rows = conn.execute(
+                    "SELECT * FROM notifications WHERE delivered_tg = 0 ORDER BY id ASC"
+                ).fetchall()
+                if rows:
+                    ids = [(r["id"],) for r in rows]
+                    conn.executemany("UPDATE notifications SET delivered_tg = 1 WHERE id = ?", ids)
+            else:
+                rows = conn.execute(
+                    "SELECT * FROM notifications WHERE delivered_cli = 0 ORDER BY id ASC"
+                ).fetchall()
+                if rows:
+                    ids = [(r["id"],) for r in rows]
+                    conn.executemany("UPDATE notifications SET delivered_cli = 1 WHERE id = ?", ids)
             conn.commit()
             return [dict(r) for r in rows]
 
 
 def register_queue_tools(
-        registry: ToolRegistry,
-        queue: TaskQueue,
-        default_session: str = "main",
+    registry: ToolRegistry,
+    queue: TaskQueue,
+    default_session: str = "main",
 ) -> None:
     registry.register(
         name="enqueue_task",

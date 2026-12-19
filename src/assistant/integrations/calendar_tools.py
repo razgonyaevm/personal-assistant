@@ -1,15 +1,16 @@
 from __future__ import annotations
 
-from datetime import date, datetime, time, timedelta
 import os
-from pathlib import Path
 import sqlite3
+from datetime import date, datetime, time, timedelta
+from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
-from dotenv import load_dotenv
+
 import httpx
 import icalendar
 import recurring_ical_events
+from dotenv import load_dotenv
 
 from assistant.tools import ToolRegistry
 
@@ -42,16 +43,14 @@ def _to_aware_dt(val: Any) -> datetime:
 
 class CalendarManager:
     def __init__(
-            self,
-            db_path: str | Path = "data/assistant.db",
-            default_external_ics: str | None = None,
+        self,
+        db_path: str | Path = "data/assistant.db",
+        default_external_ics: str | None = None,
     ) -> None:
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self.default_external_ics = (
-            default_external_ics
-            if default_external_ics is not None
-            else os.getenv("EXTERNAL_ICS_URL", "")
+            default_external_ics if default_external_ics is not None else os.getenv("EXTERNAL_ICS_URL", "")
         )
         self._init_db()
 
@@ -78,12 +77,12 @@ class CalendarManager:
             )
 
     def add_personal_event(
-            self,
-            title: str,
-            start_at: str,
-            end_at: str | None = None,
-            location: str = "",
-            notes: str = "",
+        self,
+        title: str,
+        start_at: str,
+        end_at: str | None = None,
+        location: str = "",
+        notes: str = "",
     ) -> dict[str, Any]:
         start_dt = _parse_dt(start_at)
         end_dt = _parse_dt(end_at) if end_at else (start_dt + timedelta(hours=1))
@@ -107,22 +106,18 @@ class CalendarManager:
         }
 
     def list_personal_events(
-            self,
-            start_date: str | None = None,
-            end_date: str | None = None,
+        self,
+        start_date: str | None = None,
+        end_date: str | None = None,
     ) -> list[dict[str, Any]]:
         now = datetime.now(_local_tz())
         start_dt = (
-            _parse_dt(start_date)
-            if start_date
-            else now.replace(hour=0, minute=0, second=0, microsecond=0)
+            _parse_dt(start_date) if start_date else now.replace(hour=0, minute=0, second=0, microsecond=0)
         )
         end_dt = _parse_dt(end_date) if end_date else (start_dt + timedelta(days=7))
 
         with self._connect() as conn:
-            rows = conn.execute(
-                "SELECT * FROM personal_events ORDER BY start_at ASC"
-            ).fetchall()
+            rows = conn.execute("SELECT * FROM personal_events ORDER BY start_at ASC").fetchall()
 
         result: list[dict[str, Any]] = []
         for r in rows:
@@ -139,9 +134,9 @@ class CalendarManager:
         return {"status": "deleted", "id": event_id}
 
     def read_external_events(
-            self,
-            source: str | None = None,
-            days_ahead: int = 7,
+        self,
+        source: str | None = None,
+        days_ahead: int = 7,
     ) -> list[dict[str, Any]]:
         ics_source = (source or self.default_external_ics).strip()
         if not ics_source:

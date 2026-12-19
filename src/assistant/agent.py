@@ -1,15 +1,13 @@
 from __future__ import annotations
 
-from datetime import datetime
-from typing import Any
-
 import time
-from assistant.observability import get_tracer, log_event
+from typing import Any
 
 from assistant.config import settings
 from assistant.context import ContextManager
 from assistant.gateway import LLMGatewayClient
 from assistant.memory import MemoryStore
+from assistant.observability import get_tracer, log_event
 from assistant.tools import ToolRegistry
 
 
@@ -34,15 +32,15 @@ def _strip_images_for_storage(msg: dict[str, Any]) -> dict[str, Any]:
 
 class AgentLoop:
     def __init__(
-            self,
-            gateway: LLMGatewayClient,
-            tools: ToolRegistry,
-            context_manager: ContextManager,
-            system_prompt: str,
-            model: str | None = None,
-            max_steps: int = 12,
-            memory_store: MemoryStore | None = None,
-            session_id: str = "default",
+        self,
+        gateway: LLMGatewayClient,
+        tools: ToolRegistry,
+        context_manager: ContextManager,
+        system_prompt: str,
+        model: str | None = None,
+        max_steps: int = 12,
+        memory_store: MemoryStore | None = None,
+        session_id: str = "default",
     ) -> None:
         self.gateway = gateway
         self.tools = tools
@@ -53,9 +51,7 @@ class AgentLoop:
         self.memory_store = memory_store
         self.session_id = session_id
 
-        self.messages: list[dict[str, Any]] = [
-            {"role": "system", "content": system_prompt}
-        ]
+        self.messages: list[dict[str, Any]] = [{"role": "system", "content": system_prompt}]
 
         if self.memory_store is not None:
             saved_summary, saved_msgs = self.memory_store.load_session(self.session_id)
@@ -79,14 +75,12 @@ class AgentLoop:
             m
             for m in self.messages
             if not (
-                    m.get("role") == "system"
-                    and str(m.get("content", "")).startswith("[Релевантные факты из долговременной памяти]")
+                m.get("role") == "system"
+                and str(m.get("content", "")).startswith("[Релевантные факты из долговременной памяти]")
             )
         ]
         if relevant:
-            lines = "\n".join(
-                f"- [id={h['id']}, {h['category']}] {h['content']}" for h in relevant
-            )
+            lines = "\n".join(f"- [id={h['id']}, {h['category']}] {h['content']}" for h in relevant)
             self.messages.insert(
                 1,
                 {
@@ -101,20 +95,14 @@ class AgentLoop:
         while cleaned and cleaned[0].get("role") != "user":
             cleaned.pop(0)
         # Если прошлый ход оборвался на user / tool / незакрытом tool_calls — откатываем хвост
-        while cleaned and (
-                cleaned[-1].get("role") != "assistant" or cleaned[-1].get("tool_calls")
-        ):
+        while cleaned and (cleaned[-1].get("role") != "assistant" or cleaned[-1].get("tool_calls")):
             cleaned.pop()
         return cleaned
 
     def _persist_session(self) -> None:
         if self.memory_store is None:
             return
-        non_system = [
-            _strip_images_for_storage(m)
-            for m in self.messages
-            if m.get("role") != "system"
-        ]
+        non_system = [_strip_images_for_storage(m) for m in self.messages if m.get("role") != "system"]
         self.memory_store.save_session_state(
             session_id=self.session_id,
             summary=self.context.summary,
@@ -122,9 +110,9 @@ class AgentLoop:
         )
 
     def run_turn(
-            self,
-            user_input: str,
-            images: list[dict[str, str]] | None = None,
+        self,
+        user_input: str,
+        images: list[dict[str, str]] | None = None,
     ) -> str:
         tracer = get_tracer()
         t0 = time.perf_counter()
@@ -144,9 +132,7 @@ class AgentLoop:
                     parts.append(
                         {
                             "type": "image_url",
-                            "image_url": {
-                                "url": f"data:{img['mime_type']};base64,{img['data_b64']}"
-                            },
+                            "image_url": {"url": f"data:{img['mime_type']};base64,{img['data_b64']}"},
                         }
                     )
                 self.messages.append({"role": "user", "content": parts})

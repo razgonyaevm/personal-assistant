@@ -21,9 +21,8 @@ def main() -> None:
     register_sandbox_tools(registry, sandbox)
 
     system_prompt = (
-            "Ты персональный ИИ-ассистент. Все shell-команды и код выполняются в изолированной "
-            "Docker-песочнице в /workspace.\n\n"
-            + build_standards_prompt(workspace, skills)
+        "Ты персональный ИИ-ассистент. Все shell-команды и код выполняются в изолированной "
+        "Docker-песочнице в /workspace.\n\n" + build_standards_prompt(workspace, skills)
     )
 
     gateway = LLMGatewayClient()

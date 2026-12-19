@@ -12,9 +12,7 @@ from assistant.tools import ToolRegistry
 def detect_github_repo() -> str | None:
     """Пробует определить owner/repo из git remote origin."""
     try:
-        url = subprocess.check_output(
-            ["git", "remote", "get-url", "origin"], text=True
-        ).strip()
+        url = subprocess.check_output(["git", "remote", "get-url", "origin"], text=True).strip()
         if "github.com" not in url:
             return None
         part = url.split("github.com")[-1].lstrip(":/").removesuffix(".git")
@@ -44,9 +42,7 @@ def main() -> None:
     try:
         print("=== Тест 1: поиск в интернете ===")
         print(
-            agent.run_turn(
-                "Найди в интернете, какая последняя стабильная версия Python вышла в 2026 году."
-            )
+            agent.run_turn("Найди в интернете, какая последняя стабильная версия Python вышла в 2026 году.")
         )
 
         repo_slug = detect_github_repo()
@@ -69,9 +65,7 @@ def main() -> None:
             # )
         else:
             print(
-                agent.run_turn(
-                    "Посмотри репозиторий BerriAI/litellm на GitHub и назови 3 последних коммита."
-                )
+                agent.run_turn("Посмотри репозиторий BerriAI/litellm на GitHub и назови 3 последних коммита.")
             )
     finally:
         gateway.close()

@@ -3,8 +3,7 @@
 * **Студент:** Разгоняев Максим
 * **Репозиторий:** [github.com/razgonyaevm/personal-assistant](https://github.com/razgonyaevm/personal-assistant)
 * **Платформа:** GitHub Actions
-* **Сайт документации (Docusaurus):
-  ** [razgonyaevm.github.io/personal-assistant](https://razgonyaevm.github.io/personal-assistant/)
+* **Сайт документации (Docusaurus):** [razgonyaevm.github.io/personal-assistant](https://razgonyaevm.github.io/personal-assistant/)
 * **Опубликованный релиз:** [v1.0.0 Releases](https://github.com/razgonyaevm/personal-assistant/releases/tag/v1.0.0)
 
 ---

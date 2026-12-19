@@ -1,0 +1,52 @@
+name: "Release & Changelog Automation"
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  create-release:
+    name: "Publish GitHub Release & Notes"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Template - Setup Python
+        uses: ./.github/actions/setup-python
+        with:
+          python-version: "3.12"
+
+      - name: Build Production Distribution Packages
+        run: |
+          pip install build
+          python -m build --sdist --wheel --outdir dist/
+          tar -czf dist/personal-assistant-${{ github.ref_name }}.tar.gz src/ workspace/ litellm_config.yaml mcp_servers.json pyproject.toml
+
+      - name: Publish Release with Auto-generated Release Notes (п. 8.1, 8.2)
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "Release ${{ github.ref_name }}"
+          tag_name: ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            dist/*.whl
+            dist/*.tar.gz
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Telegram notification for New Release
+        if: always()
+        uses: ./.github/actions/telegram-notify
+        with:
+          status: ${{ job.status }}
+          stage: "New Release Published (${{ github.ref_name }})"
+          bot-token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          chat-id: ${{ secrets.TELEGRAM_ALLOWED_CHAT_ID }}

@@ -59,9 +59,6 @@
 
 ## Подтверждающие артефакты
 
-* **GitHub Actions Runs:
-  ** [github.com/razgonyaevm/personal-assistant/actions](https://github.com/razgonyaevm/personal-assistant/actions)
-* **Релизы и сгенерированный Changelog:
-  ** [github.com/razgonyaevm/personal-assistant/releases](https://github.com/razgonyaevm/personal-assistant/releases)
-* **Сайт документации Docusaurus на Pages:
-  ** [razgonyaevm.github.io/personal-assistant/intro](https://razgonyaevm.github.io/personal-assistant/intro)
+* **GitHub Actions Runs:** [github.com/razgonyaevm/personal-assistant/actions](https://github.com/razgonyaevm/personal-assistant/actions)
+* **Релизы и сгенерированный Changelog:** [github.com/razgonyaevm/personal-assistant/releases](https://github.com/razgonyaevm/personal-assistant/releases)
+* **Сайт документации Docusaurus на Pages:** [razgonyaevm.github.io/personal-assistant/intro](https://razgonyaevm.github.io/personal-assistant/intro)
